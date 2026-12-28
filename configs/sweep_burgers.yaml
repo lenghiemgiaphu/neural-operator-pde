@@ -1,17 +1,21 @@
-# Each entry is trained once per seed. Names must be unique.
+# Each entry is trained once per seed. Names must be unique. Slowest first.
 # Only validation error is computed; add --test after models have been selected.
 # The data-amount runs raise pairs_per_traj so that every run takes the same number of steps.
+# fno_maxlag*: best_val averages over the lags seen in training, so it is not comparable
+# between different max_lag; compare those runs per lag in the results table.
 seeds: [0, 1, 2]
 runs:
   - {name: cnn, config: burgers_cnn.yaml}
   - {name: unet, config: burgers_unet.yaml}
+  - {name: fno_width64, config: burgers_fno.yaml, set: [model.width=64]}
   - {name: fno, config: burgers_fno.yaml}
+  - {name: fno_width16, config: burgers_fno.yaml, set: [model.width=16]}
   - {name: fno_modes8, config: burgers_fno.yaml, set: [model.modes=8]}
   - {name: fno_modes24, config: burgers_fno.yaml, set: [model.modes=24]}
-  - {name: fno_width16, config: burgers_fno.yaml, set: [model.width=16]}
-  - {name: fno_width64, config: burgers_fno.yaml, set: [model.width=64]}
+  - {name: fno_grid, config: burgers_fno.yaml, set: [model.use_grid=true]}
+  - {name: fno_soft_ic, config: burgers_fno.yaml, set: [model.hard_ic=false]}
+  - {name: fno_maxlag5, config: burgers_fno.yaml, set: [train.max_lag=5]}
+  - {name: fno_maxlag20, config: burgers_fno.yaml, set: [train.max_lag=20]}
+  - {name: fno_data100, config: burgers_fno.yaml, set: [train.n_train=100, train.pairs_per_traj=80]}
   - {name: fno_data250, config: burgers_fno.yaml, set: [train.n_train=250, train.pairs_per_traj=32]}
   - {name: fno_data500, config: burgers_fno.yaml, set: [train.n_train=500, train.pairs_per_traj=16]}
-  - {name: fno_phys001, config: burgers_fno_physics.yaml, set: [train.physics_weight=0.01]}
-  - {name: fno_phys01, config: burgers_fno_physics.yaml}
-  - {name: fno_phys1, config: burgers_fno_physics.yaml, set: [train.physics_weight=1.0]}

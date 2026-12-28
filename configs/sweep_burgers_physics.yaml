@@ -1,0 +1,8 @@
+# Physics-loss runs, separate because each takes about 6x as long as a plain FNO run.
+# Compare fno_phys* with fno, and fno_data100_phys01 with fno_data100, in sweep_burgers.yaml.
+seeds: [0, 1, 2]
+runs:
+  - {name: fno_phys001, config: burgers_fno_physics.yaml, set: [train.physics_weight=0.01]}
+  - {name: fno_phys01, config: burgers_fno_physics.yaml}
+  - {name: fno_phys1, config: burgers_fno_physics.yaml, set: [train.physics_weight=1.0]}
+  - {name: fno_data100_phys01, config: burgers_fno_physics.yaml, set: [train.n_train=100, train.pairs_per_traj=80]}

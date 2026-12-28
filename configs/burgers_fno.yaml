@@ -1,3 +1,4 @@
 name: burgers_fno
 pde: burgers
 model: {name: fno, width: 32, modes: 16, n_layers: 4}
+train: {lr: 3.0e-3}   # chosen on validation: configs/tune_burgers.yaml

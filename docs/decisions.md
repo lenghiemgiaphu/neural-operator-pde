@@ -23,7 +23,7 @@ Status values: **tentative** (scaffold default, to be reviewed) or **confirmed**
 | 16 | Test scoring is opt-in (`--test`) | choose models on validation only (audit #5) | confirmed |
 | 17 | Keep Burgers n_fine 1024, dt 1e-3 and NS n_fine 128, dt 0.01 | data error <= 4.8e-5 and <= 9.3e-4 over all viscosity ranges (`results/convergence/data_error.md`) | confirmed, NS on 4 samples |
 | 18 | NS experiment: train grid 32, 400 trajectories, 40 epochs, about 148k parameters per model; stored at 128 | no GPU: the 2D CNN at the scaffold size took about 17 s per step; now about 4 h per CNN run, 0.55 h U-Net, 0.27 h FNO (7-8 processes, 1 thread each) | confirmed for this machine |
-| 19 | Learning rate chosen per model on validation, seed 0, from 3e-4, 1e-3, 3e-3, 1e-2 | equal number of trials; 3e-4 added for all models after the CNN's best value sat on the edge of the first grid | tentative, 3e-4 running |
+| 19 | Learning rate chosen per model on validation, seed 0, from 3e-4, 1e-3, 3e-3, 1e-2 | equal number of trials; 3e-4 added for all models after the CNN's best value sat on the edge of the first grid. Burgers: CNN 1e-3, FNO 3e-3, U-Net 3e-3, all inside the grid | Burgers confirmed, NS running |
 | 20 | Models are matched on parameter count, not on compute | a Burgers CNN run takes about 3.5x as long as an FNO run, so report time next to error | confirmed |
 
 Rows 1, 2, 3, 4, 9 and 11 were also checked in the audit and hold; see `audit.md`, "Checked and found correct".

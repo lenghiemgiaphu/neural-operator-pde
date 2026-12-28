@@ -1,3 +1,4 @@
 base: burgers_fno.yaml
 name: burgers_unet
 model: {name: unet, depth: 3, match_params: 137601}
+train: {lr: 3.0e-3}   # chosen on validation: configs/tune_burgers.yaml

@@ -1,3 +1,4 @@
 base: burgers_fno.yaml
 name: burgers_cnn
 model: {name: cnn, n_layers: 8, match_params: 137601}
+train: {lr: 1.0e-3}   # chosen on validation: configs/tune_burgers.yaml

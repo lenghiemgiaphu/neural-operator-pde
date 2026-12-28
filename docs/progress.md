@@ -6,17 +6,19 @@
 
   | lr | FNO | CNN | U-Net |
   |---|---|---|---|
+  | 3e-4 | 4.09e-3 | 2.07e-3 | 7.48e-3 |
   | 1e-3 | 2.15e-3 | **1.09e-3** | 2.34e-3 |
   | 3e-3 | **1.65e-3** | 1.12e-3 | **1.98e-3** |
   | 1e-2 | 1.86e-3 | 1.92e-3 | 3.37e-3 |
 
   | minutes per run | 22-24 | 82 | 42-44 |
   |---|---|---|---|
-- All models beat persistence by about 90x or more. The dilated CNN beats the FNO at the training resolution, with about
+- With its chosen learning rate every model beats persistence by 150x or more. The dilated CNN beats the FNO at the training resolution, with about
   3.5x the training time. One seed: not a final ranking.
 - NS persistence on validation: 0.109, 0.412, 0.595 for lags 1, 5, 10 (all start times, stored grid).
-- Running: lr 3e-4 for Burgers (`configs/tune_burgers.yaml`), four values for NS (`configs/tune_ns.yaml`).
-- Next: choose learning rates on validation, write them into the configs, then the Phase 3 sweep.
+- Burgers learning rates locked in the configs. Running: `configs/sweep_burgers.yaml` (14 runs x 3 seeds) and NS tuning
+  (`configs/tune_ns.yaml`).
+- Next: `configs/sweep_burgers_physics.yaml`, lock the NS learning rates, NS sweep, then `--test`.
 
 ## 2026-12-28: Phase 1 done
 - `python scripts/convergence_study.py` (about 4 min) writes tables and a figure to `results/convergence/`.

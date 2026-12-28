@@ -1,5 +1,22 @@
 # Progress log (newest first)
 
+## 2026-12-28, 23:30: runs interrupted
+- The Python processes of both sweeps were ended from outside at about 23:30 (exit code 1, no traceback). Checkpoints load;
+  running the same command again resumes: `run_sweep.py --sweep configs/tune_ns.yaml` and `--sweep configs/sweep_burgers.yaml`.
+- NS tuning: 8 of 12 runs finished; the four CNN runs stopped near the end of their 40 epochs. Best validation error, seed 0
+  (persistence, mean of lags 1, 5, 10: 0.372):
+
+  | lr | FNO | U-Net | CNN |
+  |---|---|---|---|
+  | 3e-4 | 0.196 | 0.181 | unfinished |
+  | 1e-3 | 0.169 | 0.157 | unfinished |
+  | 3e-3 | 0.170 | **0.153** | unfinished |
+  | 1e-2 | **0.162** | 0.372 (did not learn) | unfinished |
+
+- NS errors are large and the train/validation gap is wide (U-Net 3e-3: 0.071 against 0.153). The FNO's best value is on the
+  edge of the grid. Both need attention before the NS sweep.
+- Burgers sweep: 3 of 42 runs finished.
+
 ## 2026-12-28: Phase 2, Burgers part done
 - Full test suite: 77 pass. NS data generated (590 trajectories, 0.8 GB); all splits finite, zero mean, viscosities in range.
 - Validation relative L2 on Burgers (seed 0 only, mean of lags 1, 5, 10; persistence 0.3057):

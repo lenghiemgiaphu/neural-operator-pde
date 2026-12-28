@@ -1,5 +1,15 @@
 # Progress log (newest first)
 
+## 2026-12-29: why are the Navier-Stokes errors large?
+- NS tuning, first round finished. Best validation error, seed 0 (persistence 0.372): FNO 0.162 (lr 1e-2), CNN 0.156 (1e-3),
+  U-Net 0.153 (3e-3). CNN over the grid: 0.158, 0.156, 0.159, 0.166. lr 3e-2 is running for all three.
+- Not the coarse grid: the reference solver started from the 32-point input has an error of at most 1.6e-3 on 20
+  validation trajectories (`scripts/audit/coarse_input_floor.py`).
+- Train against validation error at lag 10, start 0, 40 trajectories each: FNO 0.194 / 0.359, U-Net 0.148 / 0.348.
+  Points to too little data, plus some underfitting.
+- Next: `configs/trial_ns_data.yaml` (1600 trajectories, with the same and with 4x the steps), validation only.
+- Resuming on this laptop: runs were stopped once from outside and continue from checkpoints on AC power only.
+
 ## 2026-12-28, 23:30: runs interrupted
 - The Python processes of both sweeps were ended from outside at about 23:30 (exit code 1, no traceback). Checkpoints load;
   running the same command again resumes: `run_sweep.py --sweep configs/tune_ns.yaml` and `--sweep configs/sweep_burgers.yaml`.

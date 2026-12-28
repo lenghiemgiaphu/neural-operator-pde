@@ -1,0 +1,10 @@
+# Is Navier-Stokes limited by the 400 training trajectories or by the number of steps?
+# VALIDATION only, one seed, learning rates from configs/tune_ns.yaml.
+# *_1600: 4x the data, same number of steps as the tuning runs (8000).
+# *_1600_long: 4x the data and 4x the steps.
+seeds: [0]
+runs:
+  - {name: trial_unet_1600_long, config: ns_unet.yaml, set: [train.lr=3e-3, data.dir=data/navier_stokes_1600, data.n_train=1600, train.n_train=1600]}
+  - {name: trial_fno_1600_long, config: ns_fno.yaml, set: [train.lr=1e-2, data.dir=data/navier_stokes_1600, data.n_train=1600, train.n_train=1600]}
+  - {name: trial_unet_1600, config: ns_unet.yaml, set: [train.lr=3e-3, data.dir=data/navier_stokes_1600, data.n_train=1600, train.n_train=1600, train.pairs_per_traj=2]}
+  - {name: trial_fno_1600, config: ns_fno.yaml, set: [train.lr=1e-2, data.dir=data/navier_stokes_1600, data.n_train=1600, train.n_train=1600, train.pairs_per_traj=2]}

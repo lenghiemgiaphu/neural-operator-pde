@@ -1,0 +1,5 @@
+base: burgers_fno.yaml
+name: burgers_fno_physics
+train:
+  physics_weight: 0.1        # placeholder: choose on the validation set
+  physics_resolution: 128

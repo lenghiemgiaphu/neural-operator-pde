@@ -1,0 +1,3 @@
+base: burgers_fno.yaml
+name: burgers_unet
+model: {name: unet, depth: 3, match_params: 137601}

@@ -1,0 +1,17 @@
+name: ns_fno
+pde: navier_stokes
+data:
+  dir: data/navier_stokes
+  n_fine: 128
+  n_store: 128
+  dt: 0.01
+  dt_save: 0.25
+  solver_batch: 20
+  nu_train: [5.0e-3, 2.0e-2]
+  nu_ood_low: [2.0e-3, 5.0e-3]
+  nu_ood_high: [2.0e-2, 5.0e-2]
+  ic_kmax: 6
+  forcing_amplitude: 0.1
+model: {name: fno, width: 24, modes: 12, n_layers: 4}
+train: {batch_size: 16, epochs: 50}
+eval: {resolutions: [64, 128], batch_size: 50}

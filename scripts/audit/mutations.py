@@ -19,7 +19,7 @@ M=[
 ("stride data wrong",d+"generate.py","[..., ::stride]","[..., :d['n_store']]"),
 ("delta off by one",d+"dataset.py","u[j, s + step], nu[j], step.float()","u[j, s + step], nu[j], (step+1).float()"),
 ("nu shuffled wrt traj",d+"dataset.py","nu[j], step","nu[0 * j], step"),
-("resid burgers visc sign",n+"losses.py","flux_x + nu[:, None]","flux_x - nu[:, None]"),
+("resid burgers visc sign",n+"losses.py","flux_x + mask * nu[:, None]","flux_x - mask * nu[:, None]"),
 ("resid masks removed",n+"losses.py","<= (n - 1) // 3)","<= n)"),
 ("resid NS u sign",n+"losses.py","adv = to_grid(1j * ky","adv = -to_grid(1j * ky"),
 ("resid+rhs both visc x2",None,None,None),

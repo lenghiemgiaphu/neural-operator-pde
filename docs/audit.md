@@ -147,4 +147,25 @@ physics loss for Navier-Stokes, strength of the U-Net after tuning, rollout accu
   `ns_fno` run (25 000 steps) would take about 3.2 h per seed.
 
 ## Fix log
-Nothing fixed yet.
+The findings above describe the scaffold as received; the evidence scripts now run on the fixed code,
+so findings 1 and 7 can only be reproduced as listed from the first commit.
+
+| # | Status | Change | Guarded by |
+|---|---|---|---|
+| 1 | fixed | Residual projected on the 2/3 band, normalised by the PDE tendency of the input, `physics_resolution` 256. Floor at nu = 0.05: 0.68 -> 2.5e-3 | `test_losses.py` |
+| 2 | fixed | `evaluate_lag` returns one error per start; tables have a `start` column | `test_evaluate.py` |
+| 3 | fixed | CNN dilations 1, 2, 4, 8 (reach 60 points each way), same parameter count | `test_models.py` |
+| 4 | fixed | `pairs_per_traj` 32 / 16 / 8 for 250 / 500 / 1000 trajectories: 25 000 steps each | `test_pipeline.py` |
+| 5 | fixed | Test scoring needs `--test`; new `validation` table | `test_pipeline.py` |
+| 6 | fixed | Solver output subsampled when grids nest | no automated test; script run on the smoke config |
+| 7 | fixed | 43 -> 71 tests; all 29 injected bugs are now caught | `scripts/audit/mutations.py` |
+| 8 | fixed | `pde` is part of the table key | `test_pipeline.py` |
+| 9 | fixed | Write to a temporary file, then rename | `test_pipeline.py` |
+| 10 | fixed | `resample` feeds subsampled values when grids nest | `test_evaluate.py` |
+| 11 | documented | dtypes written to `speed.json` | |
+| 12 | partly | ignore rules, line endings, `data_sha256` in `metrics.json`. The redundant weights and the initial scale are left as they are | |
+
+Limits of the fix for #1: at nu = 0.02 (below the training range) the floor is still 0.42 at 256 points and
+2.6e-2 at 512, so a physics loss must not be used there without a finer grid. For Navier-Stokes the floor at
+64 points is 1.8e-3 at nu = 0.005 and 1.2e-2 at nu = 0.002 (`residual_floor_ns.py`, 4 trajectories).
+Whether the physics loss helps is still an open question for Phase 3.

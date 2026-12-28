@@ -16,6 +16,15 @@ Status values: **tentative** (scaffold default, to be reviewed) or **confirmed**
 | 10 | NS forcing 0.1·(sin(x+y)+cos(x+y)) | adapted to a 2π domain | tentative |
 | 11 | Burgers n_fine=1024, dt=1e-3 | n=512 gave 6e-3 self-convergence error at ν=0.02 | tentative |
 
+| 12 | Physics residual only on modes \|m\| < n/3, divided by the PDE tendency of the input; grid 256 | the exact solution must have a loss near 0 (audit #1) | confirmed for nu >= 0.05 |
+| 13 | Dilated CNN baseline | without it the CNN cannot see far enough for Delta = 1 (audit #3) | confirmed |
+| 14 | Report error per start time; compare lags at the same start | lag and start time are confounded otherwise (audit #2) | confirmed |
+| 15 | Data-amount runs keep the number of gradient steps fixed | one factor at a time (audit #4) | confirmed |
+| 16 | Test scoring is opt-in (`--test`) | choose models on validation only (audit #5) | confirmed |
+
+Rows 1, 2, 3, 4, 9 and 11 were also checked in the audit and hold; see `audit.md`, "Checked and found correct".
+
 ## Hardware
 
-Not yet recorded for the experiment machine. Run `python scripts/check_hardware.py` and paste here.
+Recorded 2026-12-28: Windows 11, i5-1334U (10 cores, 12 threads), 31.6 GB RAM, no CUDA GPU, 6.6 GB free disk.
+Python 3.12.10, PyTorch 2.16.0 (CPU), NumPy 2.5.5, in `.venv`.

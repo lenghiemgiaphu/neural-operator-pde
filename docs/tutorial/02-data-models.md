@@ -22,7 +22,7 @@ chạy ở lưới train rồi nội suy (`resample`).
 L2 tương đối: `‖û − u‖ / ‖u‖`, lấy trung bình theo mẫu.
 
 ## Physics-informed
-Residual `∂Δ û + N(û) − ν ∂xx û`. `∂Δ` lấy bằng autodiff chế độ forward (`torch.func.jvp`).
+Residual `P[∂Δ û + N(û) − ν ∂xx û]`, `P` giữ các mode `|m| < N/3`, chia cho độ lớn vế phải PDE tại đầu vào. `∂Δ` lấy bằng autodiff chế độ forward (`torch.func.jvp`).
 Vì mỗi đầu ra chỉ phụ thuộc Δ của chính nó, một lần jvp với tiếp tuyến toàn 1 cho đủ đạo hàm.
 Δ được lấy ngẫu nhiên nên không cần nhãn. Đạo hàm không gian tính bằng phổ, nên lưới quá thô
 làm residual sai dù mô hình đúng.

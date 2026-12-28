@@ -1,5 +1,23 @@
 # Progress log (newest first)
 
+## 2026-12-28: Phase 2, Burgers part done
+- Full test suite: 77 pass. NS data generated (590 trajectories, 0.8 GB); all splits finite, zero mean, viscosities in range.
+- Validation relative L2 on Burgers (seed 0 only, mean of lags 1, 5, 10; persistence 0.3057):
+
+  | lr | FNO | CNN | U-Net |
+  |---|---|---|---|
+  | 1e-3 | 2.15e-3 | **1.09e-3** | 2.34e-3 |
+  | 3e-3 | **1.65e-3** | 1.12e-3 | **1.98e-3** |
+  | 1e-2 | 1.86e-3 | 1.92e-3 | 3.37e-3 |
+
+  | minutes per run | 22-24 | 82 | 42-44 |
+  |---|---|---|---|
+- All models beat persistence by about 90x or more. The dilated CNN beats the FNO at the training resolution, with about
+  3.5x the training time. One seed: not a final ranking.
+- NS persistence on validation: 0.109, 0.412, 0.595 for lags 1, 5, 10 (all start times, stored grid).
+- Running: lr 3e-4 for Burgers (`configs/tune_burgers.yaml`), four values for NS (`configs/tune_ns.yaml`).
+- Next: choose learning rates on validation, write them into the configs, then the Phase 3 sweep.
+
 ## 2026-12-28: Phase 1 done
 - `python scripts/convergence_study.py` (about 4 min) writes tables and a figure to `results/convergence/`.
 - Time order: 3.76, 3.84, 3.95 (Burgers against Cole-Hopf) and 3.97, 4.00, 4.00 (manufactured Navier-Stokes).

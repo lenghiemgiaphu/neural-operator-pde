@@ -1,0 +1,16 @@
+# Learning-rate selection on VALIDATION only: same four values and same steps for every model.
+# Slowest first. One seed.
+seeds: [0]
+runs:
+  - {name: tune_cnn_lr3e-4, config: ns_cnn.yaml, set: [train.lr=3e-4]}
+  - {name: tune_cnn_lr1e-3, config: ns_cnn.yaml, set: [train.lr=1e-3]}
+  - {name: tune_cnn_lr3e-3, config: ns_cnn.yaml, set: [train.lr=3e-3]}
+  - {name: tune_cnn_lr1e-2, config: ns_cnn.yaml, set: [train.lr=1e-2]}
+  - {name: tune_unet_lr3e-4, config: ns_unet.yaml, set: [train.lr=3e-4]}
+  - {name: tune_unet_lr1e-3, config: ns_unet.yaml, set: [train.lr=1e-3]}
+  - {name: tune_unet_lr3e-3, config: ns_unet.yaml, set: [train.lr=3e-3]}
+  - {name: tune_unet_lr1e-2, config: ns_unet.yaml, set: [train.lr=1e-2]}
+  - {name: tune_fno_lr3e-4, config: ns_fno.yaml, set: [train.lr=3e-4]}
+  - {name: tune_fno_lr1e-3, config: ns_fno.yaml, set: [train.lr=1e-3]}
+  - {name: tune_fno_lr3e-3, config: ns_fno.yaml, set: [train.lr=3e-3]}
+  - {name: tune_fno_lr1e-2, config: ns_fno.yaml, set: [train.lr=1e-2]}

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import numpy as np
@@ -20,39 +21,47 @@ SPLITS = {
 }
 
 
-def make_split(cfg: dict, split: str) -> dict:
+def _solve_chunk(job) -> np.ndarray:
+    """Solve one batch and store it on the coarse grid."""
+    cfg, ic, nu = job
+    d, pde, n = cfg["data"], cfg["pde"], cfg["data"]["n_fine"]
+    stride = n // d["n_store"]
+    time = dict(length=d["length"], dt=d["dt"], dt_save=d["dt_save"],
+                n_snapshots=d["n_snapshots"])
+    if pde == "burgers":
+        return solve_burgers(ic, nu, **time)[..., ::stride].astype(np.float32)
+    forcing = standard_forcing(n, d["length"], d["forcing_amplitude"])
+    sol = solve_navier_stokes(ic, nu, forcing=forcing, **time)
+    return sol[..., ::stride, ::stride].astype(np.float32)
+
+
+def make_split(cfg: dict, split: str, workers: int = 1) -> dict:
+    """One split. All random numbers are drawn here, so ``workers`` cannot change them."""
     d, pde = cfg["data"], cfg["pde"]
     stream, size_key, nu_key = SPLITS[split]
     rng = np.random.default_rng(np.random.SeedSequence([d["data_seed"], stream]))
     count, n = d[size_key], d["n_fine"]
     if n % d["n_store"]:
         raise ValueError("n_store must divide n_fine")
-    stride = n // d["n_store"]
+    if pde not in ("burgers", "navier_stokes"):
+        raise ValueError(f"unknown pde: {pde}")
     low, high = d[nu_key]
     nu = np.exp(rng.uniform(np.log(low), np.log(high), size=count))
 
     make_ic = random_field_1d if pde == "burgers" else random_field_2d
     ic = make_ic(rng, count, n, d["ic_kmax"], d["ic_alpha"], d["ic_amplitude"])
-    time = dict(length=d["length"], dt=d["dt"], dt_save=d["dt_save"],
-                n_snapshots=d["n_snapshots"])
-
-    chunks = []
-    for start in range(0, count, d["solver_batch"]):
-        part = slice(start, start + d["solver_batch"])
-        if pde == "burgers":
-            sol = solve_burgers(ic[part], nu[part], **time)[..., ::stride]
-        elif pde == "navier_stokes":
-            forcing = standard_forcing(n, d["length"], d["forcing_amplitude"])
-            sol = solve_navier_stokes(ic[part], nu[part], forcing=forcing, **time)
-            sol = sol[..., ::stride, ::stride]
-        else:
-            raise ValueError(f"unknown pde: {pde}")
-        chunks.append(sol.astype(np.float32))
-        print(f"  {split}: {min(start + d['solver_batch'], count)}/{count}", flush=True)
+    size = d["solver_batch"]
+    jobs = [(cfg, ic[i : i + size], nu[i : i + size]) for i in range(0, count, size)]
+    if workers > 1:
+        with ProcessPoolExecutor(workers) as pool:
+            chunks = list(pool.map(_solve_chunk, jobs))
+    else:
+        chunks = [_solve_chunk(job) for job in jobs]
+    print(f"  {split}: {count} trajectories", flush=True)
     return {"u": np.concatenate(chunks), "nu": nu.astype(np.float32)}
 
 
-def generate_all(cfg: dict, overwrite: bool = False) -> None:
+def generate_all(cfg: dict, overwrite: bool = False, workers: int = 1) -> None:
     out = Path(cfg["data"]["dir"])
     meta_path = out / "meta.json"
     meta = {"pde": cfg["pde"], "data": cfg["data"]}
@@ -64,5 +73,5 @@ def generate_all(cfg: dict, overwrite: bool = False) -> None:
     out.mkdir(parents=True, exist_ok=True)
     meta_path.unlink(missing_ok=True)  # written last: marks a complete dataset
     for split in SPLITS:
-        np.savez(out / f"{split}.npz", **make_split(cfg, split))
+        np.savez(out / f"{split}.npz", **make_split(cfg, split, workers))
     meta_path.write_text(json.dumps(meta, indent=2))

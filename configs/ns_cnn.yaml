@@ -1,0 +1,3 @@
+base: ns_fno.yaml
+name: ns_cnn
+model: {name: cnn, n_layers: 8, match_params: 148465}

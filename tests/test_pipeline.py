@@ -39,6 +39,12 @@ def test_data_is_deterministic_and_splits_differ(cfg):
     assert len(u) > 0
 
 
+def test_parallel_generation_gives_identical_data(cfg):
+    c = {**cfg, "data": {**cfg["data"], "solver_batch": 2}}
+    serial, parallel = make_split(c, "val"), make_split(c, "val", workers=2)
+    np.testing.assert_array_equal(serial["u"], parallel["u"])
+
+
 def test_splits_share_no_samples_and_use_their_own_viscosity_range(cfg):
     expected = {"train": ("n_train", "nu_train"), "val": ("n_val", "nu_train"),
                 "test": ("n_test", "nu_train"), "test_nu_low": ("n_test", "nu_ood_low"),

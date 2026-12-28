@@ -106,3 +106,28 @@ def test_configured_cnn_sees_the_whole_training_grid():
     one = torch.ones(1, dtype=torch.float64)
     model(u, 0.1 * one, one)[0, 0].backward()
     assert (u.grad != 0).all()
+
+
+@pytest.mark.parametrize("prefix", ["burgers", "ns"])
+def test_configured_baselines_match_the_fno_parameter_count(prefix):
+    configs = Path(__file__).parents[1] / "configs"
+    fno, cnn, unet = (count_parameters(build_model(load_config(configs / f"{prefix}_{m}.yaml")))
+                      for m in ("fno", "cnn", "unet"))
+    assert abs(cnn / fno - 1) < 0.1 and abs(unet / fno - 1) < 0.1
+
+
+@pytest.mark.parametrize("name", ["fno", "cnn", "unet"])
+def test_model_can_overfit_one_small_batch(name):
+    torch.manual_seed(0)
+    model = build_model(cfg(name, extra=["model.width=16"]))
+    x = 2 * torch.pi * torch.arange(32) / 32
+    phase = torch.tensor([[0.0], [1.0], [2.0], [3.0]])
+    u, target = torch.sin(x + phase), torch.sin(x + phase - 0.8) + 0.3 * torch.sin(2 * (x + phase))
+    nu, delta = torch.full((4,), 0.1), torch.ones(4)
+    opt = torch.optim.Adam(model.parameters(), lr=5e-3)
+    for _ in range(200):
+        loss = (model(u, nu, delta) - target).norm() / target.norm()
+        opt.zero_grad()
+        loss.backward()
+        opt.step()
+    assert loss < 0.05

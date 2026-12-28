@@ -21,6 +21,7 @@ Status values: **tentative** (scaffold default, to be reviewed) or **confirmed**
 | 14 | Report error per start time; compare lags at the same start | lag and start time are confounded otherwise (audit #2) | confirmed |
 | 15 | Data-amount runs keep the number of gradient steps fixed | one factor at a time (audit #4) | confirmed |
 | 16 | Test scoring is opt-in (`--test`) | choose models on validation only (audit #5) | confirmed |
+| 17 | Keep Burgers n_fine 1024, dt 1e-3 and NS n_fine 128, dt 0.01 | data error <= 4.8e-5 and <= 9.3e-4 over all viscosity ranges (`results/convergence/data_error.md`) | confirmed, NS on 4 samples |
 
 Rows 1, 2, 3, 4, 9 and 11 were also checked in the audit and hold; see `audit.md`, "Checked and found correct".
 

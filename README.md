@@ -11,6 +11,7 @@ resolution, viscosity and prediction horizon.
 ```bash
 pip install -e ".[dev]"
 python -m pytest -q
+python scripts/convergence_study.py    # solver accuracy, results/convergence/
 python scripts/generate_data.py --config configs/burgers_fno.yaml
 python scripts/train.py --config configs/burgers_fno.yaml --seed 0
 python scripts/make_tables.py            # validation table: choose models here

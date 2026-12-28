@@ -1,0 +1,7 @@
+case,nu,max_abs_error
+Cole-Hopf,0.05,1.959422645608777e-06
+Cole-Hopf,0.1,2.4218405059173165e-11
+Cole-Hopf,0.2,1.3272716259393746e-12
+Cole-Hopf,0.5,4.7628567756419216e-14
+Taylor-Green (no advection),0.002,9.325873406851315e-15
+Taylor-Green (no advection),0.05,4.884981308350689e-15

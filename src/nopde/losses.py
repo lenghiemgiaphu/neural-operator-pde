@@ -40,18 +40,22 @@ def spectral_resample(u, n_new: int, ndim: int):
 
 
 def burgers_residual(u, u_t, nu, length: float):
-    """u_t + (u^2/2)_x - nu u_xx for u, u_t of shape (B, N)."""
+    """P[u_t + (u^2/2)_x - nu u_xx] for u, u_t of shape (B, N).
+
+    P keeps the modes |m| < N/3. Above that band the dealiased nonlinear term is
+    missing, so even the exact solution cannot balance there (docs/audit.md, #1).
+    """
     n = u.shape[-1]
     k, mask = _wavenumbers(n, length, u), _dealias(n, u)
     u_hat = torch.fft.rfft(u)
     filtered = torch.fft.irfft(mask * u_hat, n=n)
     flux_x = 0.5j * k * mask * torch.fft.rfft(filtered**2)
-    spatial = torch.fft.irfft(flux_x + nu[:, None] * k**2 * u_hat, n=n)
-    return u_t + spatial
+    spatial_hat = flux_x + mask * nu[:, None] * k**2 * u_hat
+    return torch.fft.irfft(mask * torch.fft.rfft(u_t) + spatial_hat, n=n)
 
 
 def navier_stokes_residual(w, w_t, nu, length: float, forcing=None):
-    """w_t + u . grad w - nu lap w - f for w, w_t of shape (B, N, N)."""
+    """P[w_t + u . grad w - nu lap w - f] for w, w_t of shape (B, N, N); P as above."""
     n = w.shape[-1]
     kx = _wavenumbers(n, length, w, full=True)[:, None]
     ky = _wavenumbers(n, length, w)[None, :]
@@ -67,21 +71,27 @@ def navier_stokes_residual(w, w_t, nu, length: float, forcing=None):
 
     adv = to_grid(1j * ky * psi) * to_grid(1j * kx * wf) \
         - to_grid(1j * kx * psi) * to_grid(1j * ky * wf)
-    spatial = to_grid(mask * torch.fft.rfft2(adv) + nu[:, None, None] * k2 * w_hat)
-    out = w_t + spatial
-    return out if forcing is None else out - forcing
+    known = w_t if forcing is None else w_t - forcing
+    return to_grid(mask * (torch.fft.rfft2(known + adv) + nu[:, None, None] * k2 * w_hat))
 
 
 def physics_loss(model, u, nu, delta, *, pde: str, length: float, forcing=None):
-    """Mean squared PDE residual of the model output at horizon ``delta``.
+    """Relative squared PDE residual ||R||^2 / ||S||^2 at horizon ``delta``, batch mean.
+
+    S = -du/dt of the *input* state according to the PDE. It is dimensionless, needs no
+    labels, does not depend on the network, and stops steep samples dominating the mean.
 
     The time derivative is the exact derivative of the network with respect to its
     ``delta`` input (forward-mode autodiff). No target data are used.
     """
     pred, pred_t = torch.func.jvp(
         lambda d: model(u, nu, d), (delta,), (torch.ones_like(delta),))
-    if pde == "burgers":
-        res = burgers_residual(pred, pred_t, nu, length)
-    else:
-        res = navier_stokes_residual(pred, pred_t, nu, length, forcing)
-    return res.pow(2).mean()
+
+    def residual(state, state_t):
+        if pde == "burgers":
+            return burgers_residual(state, state_t, nu, length)
+        return navier_stokes_residual(state, state_t, nu, length, forcing)
+
+    res = residual(pred, pred_t).flatten(1).pow(2).mean(dim=1)
+    scale = residual(u, torch.zeros_like(u)).flatten(1).pow(2).mean(dim=1)
+    return (res / (scale + 1e-8)).mean()

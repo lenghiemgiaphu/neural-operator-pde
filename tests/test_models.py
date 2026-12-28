@@ -1,3 +1,5 @@
+from pathlib import Path
+
 import pytest
 import torch
 
@@ -47,17 +49,60 @@ def test_too_many_modes_is_an_error(cls, ndim):
 
 
 @pytest.mark.parametrize("name", ["fno", "cnn", "unet"])
-def test_translation_equivariance_without_grid(name):
+@pytest.mark.parametrize("pde, ndim", [("burgers", 1), ("navier_stokes", 2)])
+def test_translation_equivariance_without_grid(name, pde, ndim):
     torch.manual_seed(0)
-    model = build_model(cfg(name))
-    u, nu, d = torch.randn(2, 32), torch.full((2,), 0.1), torch.ones(2)
-    shift = 4  # a multiple of 2**depth for the U-Net
-    torch.testing.assert_close(model(u.roll(shift, -1), nu, d), model(u, nu, d).roll(shift, -1),
-                               atol=1e-5, rtol=1e-5)
+    model = build_model(cfg(name, pde))
+    u, nu, d = torch.randn(2, *[32] * ndim), torch.full((2,), 0.1), torch.ones(2)
+    axes, shift = (-2, -1)[-ndim:], (4, 8)[:ndim]  # multiples of 2**depth for the U-Net
+    torch.testing.assert_close(model(u.roll(shift, axes), nu, d),
+                               model(u, nu, d).roll(shift, axes), atol=1e-5, rtol=1e-5)
 
 
 @pytest.mark.parametrize("name", ["cnn", "unet"])
-def test_parameter_matching(name):
+@pytest.mark.parametrize("pde", ["burgers", "navier_stokes"])
+def test_parameter_matching(name, pde):
     target = 100_000
-    model = build_model(cfg(name, extra=[f"model.match_params={target}"]))
+    model = build_model(cfg(name, pde, extra=[f"model.match_params={target}"]))
     assert abs(count_parameters(model) - target) / target < 0.1
+
+
+def test_spectral_conv_2d_uses_its_own_weights_for_negative_kx():
+    x = 2 * torch.pi * torch.arange(16) / 16
+    wave = torch.sin(x[:, None] - x[None, :])[None, None]  # stored as kx = -1, ky = +1
+    torch.manual_seed(0)
+    layer = SpectralConv2d(1, 1, 4)
+    with torch.no_grad():
+        layer.weight_pos.zero_()
+        assert layer(wave).abs().max() > 0.01
+        layer.weight_neg.zero_()
+        assert layer(wave).abs().max() == 0
+
+
+@pytest.mark.parametrize("name", ["fno", "cnn", "unet"])
+def test_output_depends_on_viscosity(name):
+    torch.manual_seed(0)
+    model = build_model(cfg(name))
+    u, d = smooth(1, 32, 1), torch.ones(1)
+    assert not torch.allclose(model(u, torch.tensor([0.05]), d), model(u, torch.tensor([0.2]), d))
+
+
+def test_grid_channels_are_periodic():
+    model = build_model(cfg(pde="navier_stokes", extra=["model.use_grid=true"]))
+    seen = []
+    model.backbone.register_forward_pre_hook(lambda module, args: seen.append(args[0]))
+    model(smooth(1, 16, 2), torch.tensor([0.01]), torch.ones(1))
+    x = 2 * torch.pi * torch.arange(16) / 16
+    x, y = torch.meshgrid(x, x, indexing="ij")
+    torch.testing.assert_close(seen[0][0, 3:], torch.stack([x.sin(), x.cos(), y.sin(), y.cos()]))
+
+
+def test_configured_cnn_sees_the_whole_training_grid():
+    # Regression for docs/audit.md #3.
+    c = load_config(Path(__file__).parents[1] / "configs/burgers_cnn.yaml")
+    torch.manual_seed(0)
+    model = build_model(c).double()
+    u = torch.randn(1, c["train"]["resolution"], dtype=torch.float64, requires_grad=True)
+    one = torch.ones(1, dtype=torch.float64)
+    model(u, 0.1 * one, one)[0, 0].backward()
+    assert (u.grad != 0).all()

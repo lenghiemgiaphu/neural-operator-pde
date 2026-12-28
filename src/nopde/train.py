@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import os
 import platform
 import subprocess
 import time
@@ -11,7 +12,7 @@ import numpy as np
 import torch
 import yaml
 
-from .data.dataset import check_dataset, load_split, pair_batches, subsample
+from .data.dataset import check_dataset, dataset_hash, load_split, pair_batches, subsample
 from .data.generate import SPLITS
 from .evaluate import evaluate_lag
 from .losses import physics_loss, relative_l2, spectral_resample
@@ -20,11 +21,19 @@ from .solvers.navier_stokes import standard_forcing
 from .utils.seed import set_seed
 
 
+def _atomic_write(path: Path, write) -> None:
+    """Call ``write(tmp)`` then rename, so an interruption never leaves half a file."""
+    tmp = path.with_name(path.name + ".tmp")
+    write(tmp)
+    os.replace(tmp, path)
+
+
 def _git_commit() -> str:
+    """Commit of the source tree (not of the current directory)."""
+    kwargs = dict(cwd=Path(__file__).parent, text=True, stderr=subprocess.DEVNULL)
     try:
-        rev = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True,
-                                      stderr=subprocess.DEVNULL).strip()
-        dirty = subprocess.check_output(["git", "status", "--porcelain"], text=True)
+        rev = subprocess.check_output(["git", "rev-parse", "HEAD"], **kwargs).strip()
+        dirty = subprocess.check_output(["git", "status", "--porcelain"], **kwargs)
         return rev + ("-dirty" if dirty.strip() else "")
     except (OSError, subprocess.CalledProcessError):
         return "unknown"
@@ -35,11 +44,15 @@ def validate(model, u, nu, cfg, device) -> float:
     return float(np.mean([evaluate_lag(
         model, u, nu, lag=l, dt_save=cfg["data"]["dt_save"],
         resolution=cfg["train"]["resolution"], batch_size=cfg["eval"]["batch_size"],
-        device=device) for l in lags]))
+        device=device).mean() for l in lags]))
 
 
 def test_metrics(model, cfg, device) -> list[dict]:
-    """One row per split x resolution x lag x inference mode."""
+    """One row per split x resolution x lag x inference mode x start time.
+
+    ``start`` is "all" (mean over every start that fits) or one start time. Compare
+    different lags only at the same start.
+    """
     t, e, data = cfg["train"], cfg["eval"], cfg["data"]
     rows = []
     for split in [s for s in SPLITS if s.startswith("test")]:
@@ -57,15 +70,22 @@ def test_metrics(model, cfg, device) -> list[dict]:
                     except ValueError as exc:  # e.g. grid incompatible with the model
                         print(f"skip {split} res={res} {mode}: {exc}")
                         continue
-                    rows.append({"split": split, "resolution": res, "lag": lag,
-                                 "ood_time": lag > t["max_lag"], "mode": mode,
-                                 "rel_l2": err})
+                    by_start = {"all": err.mean().item(),
+                                **{s: err[s].item() for s in e["starts"] if s < len(err)}}
+                    for start, value in by_start.items():
+                        rows.append({"split": split, "resolution": res, "lag": lag,
+                                     "start": start, "ood_time": lag > t["max_lag"],
+                                     "mode": mode, "rel_l2": value})
     return rows
 
 
 def train(cfg: dict, run_dir: str | Path, device: str = "cpu",
-          stop_after_epoch: int | None = None, run_test: bool = True) -> dict:
-    """Train one seed. Re-running with the same ``run_dir`` resumes from last.pt."""
+          stop_after_epoch: int | None = None, run_test: bool = False) -> dict:
+    """Train one seed. Re-running with the same ``run_dir`` resumes from last.pt.
+
+    Test metrics are opt-in: choose models on validation first, then call again with
+    ``run_test=True``. A finished run is not retrained.
+    """
     check_dataset(cfg)
     run_dir = Path(run_dir)
     run_dir.mkdir(parents=True, exist_ok=True)
@@ -153,15 +173,16 @@ def train(cfg: dict, run_dir: str | Path, device: str = "cpu",
         print(json.dumps(row), flush=True)
         if val < state["best_val"]:
             state["best_val"] = val
-            torch.save(model.state_dict(), run_dir / "best.pt")
-        torch.save({"model": model.state_dict(), "opt": opt.state_dict(),
-                    "sched": sched.state_dict(), "state": state}, last)
+            _atomic_write(run_dir / "best.pt", lambda p: torch.save(model.state_dict(), p))
+        ckpt = {"model": model.state_dict(), "opt": opt.state_dict(),
+                "sched": sched.state_dict(), "state": state}
+        _atomic_write(last, lambda p: torch.save(ckpt, p))
 
     result = {
-        "name": cfg["name"], "seed": cfg["seed"], "model": cfg["model"]["name"],
+        "pde": pde, "name": cfg["name"], "seed": cfg["seed"], "model": cfg["model"]["name"],
         "parameters": count_parameters(model), "best_val": state["best_val"],
         "epochs_done": state["epoch"], "train_seconds": state["seconds"],
-        "history": state["history"],
+        "history": state["history"], "data_sha256": dataset_hash(data["dir"]),
         "environment": {"git": _git_commit(), "torch": torch.__version__,
                         "python": platform.python_version(), "device": str(device)},
     }
@@ -170,5 +191,6 @@ def train(cfg: dict, run_dir: str | Path, device: str = "cpu",
                                          weights_only=True))
         model.eval()
         result["test"] = test_metrics(model, cfg, device)
-    (run_dir / "metrics.json").write_text(json.dumps(result, indent=2))
+    _atomic_write(run_dir / "metrics.json",
+                  lambda p: p.write_text(json.dumps(result, indent=2)))
     return result

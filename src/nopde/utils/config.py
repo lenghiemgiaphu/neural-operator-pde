@@ -42,6 +42,7 @@ DEFAULTS: dict = {
         "n_layers": 4,
         "depth": 3,  # U-Net only
         "kernel_size": 5,  # CNN only
+        "dilations": [1, 2, 4, 8],  # CNN only, cycled over the layers
         "use_grid": False,
         "hard_ic": True,
         "match_params": 0,  # >0: choose width so the parameter count is closest
@@ -63,6 +64,7 @@ DEFAULTS: dict = {
     "eval": {
         "resolutions": [64, 128, 256],
         "lags": [1, 5, 10, 15, 20],
+        "starts": [0, 5, 10],  # start times reported separately, in saved snapshots
         "batch_size": 100,
     },
 }

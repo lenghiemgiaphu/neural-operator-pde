@@ -50,7 +50,8 @@ def _build(m: dict, ndim: int, width: int, nu_range) -> SolutionOperator:
     if m["name"] == "fno":
         net = FNO(ndim, in_channels, width, m["modes"], m["n_layers"])
     elif m["name"] == "cnn":
-        net = CNN(ndim, in_channels, width, m["n_layers"], m["kernel_size"])
+        net = CNN(ndim, in_channels, width, m["n_layers"], m["kernel_size"],
+                  m["dilations"])
     elif m["name"] == "unet":
         net = UNet(ndim, in_channels, width, m["depth"])
     else:

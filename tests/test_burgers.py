@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from nopde.solvers.burgers import solve_burgers
+from nopde.solvers.burgers import burgers_rhs, solve_burgers
 from nopde.solvers.cole_hopf import cole_hopf
 from nopde.solvers.spectral import grid
 
@@ -55,3 +55,17 @@ def test_batch_equals_single():
     kw = dict(length=L, dt=5e-3, dt_save=0.1, n_snapshots=3)
     batch = solve_burgers(u0, np.array([0.1, 0.2]), **kw)
     np.testing.assert_allclose(batch[1], solve_burgers(u0[1], 0.2, **kw)[0], atol=1e-13)
+
+
+def test_rhs_matches_analytic_value():
+    x = grid(32, L)
+    expected = -np.sin(x) * np.cos(x) - 0.3 * np.sin(x)
+    np.testing.assert_allclose(burgers_rhs(np.sin(x), 0.3, L), expected, atol=1e-12)
+
+
+def test_nonlinear_term_is_dealiased():
+    # n = 32 keeps |m| <= 10. Squaring mode 10 or 15 creates only modes outside that
+    # band; without the filter they fold back onto modes 12 and 2.
+    x = grid(32, L)
+    for m in (10, 15):
+        np.testing.assert_allclose(burgers_rhs(np.cos(m * x), 0.0, L), 0.0, atol=1e-12)

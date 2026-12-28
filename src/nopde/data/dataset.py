@@ -3,6 +3,7 @@
 Both PDEs here are autonomous (forcing is constant in time), so the map from u(s)
 to u(s + lag) does not depend on s.
 """
+import hashlib
 import json
 from pathlib import Path
 
@@ -25,6 +26,17 @@ def check_dataset(cfg: dict) -> None:
         raise FileNotFoundError(f"{path} missing: run scripts/generate_data.py first")
     if json.loads(path.read_text()) != {"pde": cfg["pde"], "data": cfg["data"]}:
         raise RuntimeError(f"data in {path.parent} does not match this config")
+
+
+def dataset_hash(data_dir: str) -> str:
+    """SHA-256 over all split files, so a run records exactly which data it used."""
+    digest = hashlib.sha256()
+    for path in sorted(Path(data_dir).glob("*.npz")):
+        digest.update(path.name.encode())
+        with np.load(path) as f:
+            for key in sorted(f.files):
+                digest.update(f[key].tobytes())
+    return digest.hexdigest()
 
 
 def load_split(data_dir: str, split: str):

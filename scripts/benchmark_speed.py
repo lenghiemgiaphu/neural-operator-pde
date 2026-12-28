@@ -67,7 +67,10 @@ def solve(n, steps, count):
     else:
         forcing = standard_forcing(n, data["length"], data["forcing_amplitude"])
         sol = solve_navier_stokes(start, nu[:count].numpy(), forcing=forcing, **kwargs)
-    return spectral_resample(torch.from_numpy(sol[:, 1]), res, ndim).float()
+    final = torch.from_numpy(sol[:, 1])
+    # Point values where the grids nest, as for the target; truncation would add error.
+    out = subsample(final, res, ndim) if n % res == 0 else spectral_resample(final, res, ndim)
+    return out.float()
 
 
 candidates = []
@@ -82,6 +85,7 @@ for n, steps in itertools.product(grids, (1, 2, 5, 10, 20, 50, 100, 200, 500, 10
         candidates.append((timed(lambda: solve(n, steps, len(u0)), 1), n, steps, error))
 
 report = {"lag": args.lag, "horizon": horizon, "eval_resolution": res, "threads": 1,
+          "dtype": {"model": "float32", "solver": "float64"},
           "model": {"error": model_error, "seconds_batch": model_batch,
                     "seconds_single": model_single}, "batch_size": len(u0)}
 if candidates:

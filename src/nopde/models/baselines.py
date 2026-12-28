@@ -8,17 +8,26 @@ from torch import nn
 from torch.nn import functional as F
 
 
-def _conv(ndim, c_in, c_out, kernel):
+def _conv(ndim, c_in, c_out, kernel, dilation=1):
     cls = {1: nn.Conv1d, 2: nn.Conv2d}[ndim]
-    return cls(c_in, c_out, kernel, padding=kernel // 2, padding_mode="circular")
+    return cls(c_in, c_out, kernel, padding=dilation * (kernel // 2),
+               dilation=dilation, padding_mode="circular")
 
 
 class CNN(nn.Module):
-    def __init__(self, ndim: int, in_channels: int, width: int, n_layers: int, kernel_size: int):
+    """Residual CNN. Layer i uses ``dilations[i % len(dilations)]``.
+
+    Reach on each side is (kernel_size // 2) * sum of dilations. It must cover the
+    distance information travels in the longest horizon, about max|u| * delta.
+    """
+
+    def __init__(self, ndim: int, in_channels: int, width: int, n_layers: int,
+                 kernel_size: int, dilations: list[int]):
         super().__init__()
         self.lift = _conv(ndim, in_channels, width, 1)
         self.blocks = nn.ModuleList(
-            _conv(ndim, width, width, kernel_size) for _ in range(n_layers))
+            _conv(ndim, width, width, kernel_size, dilations[i % len(dilations)])
+            for i in range(n_layers))
         self.project = _conv(ndim, width, 1, 1)
 
     def forward(self, x):

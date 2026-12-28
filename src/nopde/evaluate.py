@@ -7,17 +7,26 @@ from .losses import relative_l2, spectral_resample
 
 @torch.no_grad()
 def predict(model, u, nu, delta, *, train_resolution=None):
-    """With ``train_resolution`` set, run the model on that grid and interpolate back."""
+    """With ``train_resolution`` set, run the model on that grid and interpolate back.
+
+    Going down uses point values, exactly as the training data were made.
+    """
     if train_resolution is None or u.shape[-1] == train_resolution:
         return model(u, nu, delta)
-    low = spectral_resample(u, train_resolution, model.ndim)
+    if u.shape[-1] % train_resolution == 0:
+        low = subsample(u, train_resolution, model.ndim).contiguous()
+    else:
+        low = spectral_resample(u, train_resolution, model.ndim)
     return spectral_resample(model(low, nu, delta), u.shape[-1], model.ndim)
 
 
 @torch.no_grad()
 def evaluate_lag(model, u, nu, *, lag, dt_save, resolution, batch_size, device,
-                 train_resolution=None) -> float:
-    """Mean relative L2 over all start times of all trajectories.
+                 train_resolution=None) -> torch.Tensor:
+    """Relative L2 averaged over trajectories, one value per start time s.
+
+    Kept separate because the error depends strongly on s, and long lags only fit
+    early starts: averaging over s would confound horizon with start time.
 
     ``model=None`` gives the persistence baseline u(t + delta) = u(t).
     """
@@ -26,7 +35,7 @@ def evaluate_lag(model, u, nu, *, lag, dt_save, resolution, batch_size, device,
     starts = torch.arange(n_snap - lag)
     traj = torch.arange(n_traj).repeat_interleave(len(starts))
     start = starts.repeat(n_traj)
-    total = 0.0
+    errors = []
     for i in range(0, len(traj), batch_size):
         j, s = traj[i : i + batch_size], start[i : i + batch_size]
         x, y = u[j, s].to(device), u[j, s + lag].to(device)
@@ -36,8 +45,8 @@ def evaluate_lag(model, u, nu, *, lag, dt_save, resolution, batch_size, device,
             delta = torch.full((len(j),), lag * dt_save, device=device)
             pred = predict(model, x, nu[j].to(device), delta,
                            train_resolution=train_resolution)
-        total += relative_l2(pred, y).sum().item()
-    return total / len(traj)
+        errors.append(relative_l2(pred, y).cpu())
+    return torch.cat(errors).view(n_traj, len(starts)).mean(dim=0)
 
 
 @torch.no_grad()

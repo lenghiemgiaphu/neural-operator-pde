@@ -49,3 +49,9 @@ def test_manufactured_solution_converges():
         errors.append(np.abs(sol - amp(1.0) * shape).max())
     assert errors[-1] < 1e-6, errors
     assert np.all(np.log2(np.array(errors[:-1]) / np.array(errors[1:])) > 3.5), errors
+
+
+def test_advection_ignores_modes_above_the_dealiasing_cutoff():
+    x, y = mesh(16)  # keeps |m| <= 5
+    w = np.cos(6 * x) + np.cos(7 * y)
+    np.testing.assert_allclose(ns_rhs(w, 0.0, L), 0.0, atol=1e-12)

@@ -109,7 +109,8 @@ def main() -> None:
                 say(f"KILLED {run_dir(cfg)} exit {proc.exitcode}")
                 killed = True
                 stop.set()
-        while ac and not killed and todo and len(running) < args.workers:
+        # One start per poll: each run briefly needs several GB while it loads its data.
+        if ac and not killed and todo and len(running) < args.workers:
             cfg = todo.pop(0)
             proc = mp.Process(target=work, args=(cfg, stop))
             proc.start()

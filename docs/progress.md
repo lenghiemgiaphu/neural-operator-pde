@@ -1,5 +1,22 @@
 # Progress log (newest first)
 
+## 2026-12-29, 11:35: Burgers main sweep finished (42 of 42)
+- Validation relative L2, mean of lags 1, 5, 10 over all starts, 3 seeds (seeds change initialisation and batch order only;
+  the data are fixed). Test splits unscored. Full table: `results/tables/validation.md` (`scripts/make_tables.py`).
+
+  | run | mean | std | | run | mean | std |
+  |---|---|---|---|---|---|---|
+  | cnn | 1.14e-3 | 4.6e-5 | | fno_grid | 1.72e-3 | 2.7e-5 |
+  | fno | 1.71e-3 | 4.9e-5 | | fno_soft_ic | 1.97e-3 | 1.0e-4 |
+  | unet | 1.96e-3 | 2.2e-5 | | fno_data500 | 1.85e-3 | 1.4e-5 |
+  | fno_width64 | 1.34e-3 | 1.7e-5 | | fno_data250 | 2.09e-3 | 2.0e-5 |
+  | fno_width16 | 3.01e-3 | 4.9e-5 | | fno_data100 | 3.05e-3 | 6.9e-5 |
+  | fno_modes24 | 1.63e-3 | 4.3e-5 | | fno_modes8 | 2.14e-3 | 3.6e-5 |
+
+- `fno_maxlag5` and `fno_maxlag20` average other lags, so they are not in this table; compare them per lag.
+- `tune1600_unet_lr1e-2` failed at start: out of memory while several runs loaded the 2 GB training file together (no page
+  file, 31.6 GB RAM). Restarted alone; `run_on_ac.py` now starts one run per poll.
+
 ## 2026-12-29, 10:46: project now runs from drive D
 - Copy checked against the folder on C: tracked files, `runs/` and `results/` identical byte by byte; the three dataset hashes
   match the ones below; 142 of 142 checkpoint files load. The copy on C is kept and must not be used for training.

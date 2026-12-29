@@ -36,6 +36,22 @@ def on_ac() -> bool:
     return status.ac == 1
 
 
+class MemoryStatus(ctypes.Structure):
+    """MEMORYSTATUSEX of the Windows API."""
+    _fields_ = [("length", ctypes.c_ulong), ("load", ctypes.c_ulong)] + [
+        (name, ctypes.c_ulonglong) for name in
+        ("total_phys", "avail_phys", "total_commit", "avail_commit", "total_virtual",
+         "avail_virtual", "avail_extended")]
+
+
+def free_commit_gb() -> float:
+    """Memory that programs can still reserve. Without a pagefile it runs out before RAM does."""
+    status = MemoryStatus()
+    status.length = ctypes.sizeof(status)
+    ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(status))
+    return status.avail_commit / 2**30
+
+
 def run_dir(cfg: dict) -> str:
     return f"runs/{cfg['pde']}/{cfg['name']}/seed{cfg['seed']}"
 
@@ -86,6 +102,8 @@ def main() -> None:
     parser.add_argument("--sweep", nargs="+", required=True)
     parser.add_argument("--workers", type=int, default=1)
     parser.add_argument("--poll", type=float, default=10, help="seconds between checks")
+    parser.add_argument("--min-free-gb", type=float, default=0,
+                        help="start a run only while this much memory can still be reserved")
     args = parser.parse_args()
 
     todo = [c for path in args.sweep for c in load_sweep(Path(path)) if not finished(c)]
@@ -110,7 +128,8 @@ def main() -> None:
                 killed = True
                 stop.set()
         # One start per poll: each run briefly needs several GB while it loads its data.
-        if ac and not killed and todo and len(running) < args.workers:
+        if (ac and not killed and todo and len(running) < args.workers
+                and free_commit_gb() >= args.min_free_gb):
             cfg = todo.pop(0)
             proc = mp.Process(target=work, args=(cfg, stop))
             proc.start()

@@ -1,5 +1,14 @@
 # Progress log (newest first)
 
+## 2026-12-29, 22:00: five physics-loss runs ran out of memory and resume from checkpoints
+- 5 of 12 runs finished. Five others stopped with "not enough memory" (one at 21:01, four at 21:22). Windows logged two
+  Python processes, not started by our runner, holding 7.6-7.9 GB each at those times; the machine has no pagefile.
+- Checkpoints are intact: fno_phys1 seed 0 at epoch 92 and seed 2 at 31, fno_data100_phys01 seed 1 at 78 and seed 2 at 4,
+  fno_phys001 seed 2 at 37. They resume through one queue (`runs/log_physics_retry.txt`).
+- `scripts/run_on_ac.py --min-free-gb N` starts a run only while N GB can still be reserved. It does not protect runs that
+  are already going, so another large program can still stop them.
+- Next: finish the 12 runs, then the 6400-trajectory trial (queued behind them).
+
 ## 2026-12-29, 19:35: Navier-Stokes learning rates chosen
 - Best validation error at 1600 trajectories, 8000 steps, seed 0 (persistence 0.372), minutes per run in brackets:
 

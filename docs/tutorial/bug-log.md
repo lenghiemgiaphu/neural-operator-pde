@@ -11,3 +11,5 @@
 | Bộ giải n=256 bị chấm sai số 6.2e-3 thay vì 5e-5 | So hai cách đưa về lưới 64 | Đích lấy điểm thưa, còn nghiệm bộ giải bị cắt phổ | Lấy điểm thưa cho cả hai |
 | Test tập OOD vẫn xanh khi dải ν sai | Cấy lỗi vào `SPLITS` | Test đọc lại chính bảng `SPLITS` nên vòng tròn | Ghi kỳ vọng trực tiếp trong test |
 | `git: unknown` trong `metrics.json` | Chạy script từ thư mục khác | Lệnh git chạy ở thư mục hiện hành | Chạy git tại thư mục mã nguồn |
+| Lượt chạy dừng lúc nạp dữ liệu: không cấp phát được 2.05 GiB | Đọc traceback, đo bộ nhớ lúc nạp | Nhiều lượt cùng nạp trọn tệp train 2 GB; máy không có pagefile nên giới hạn cấp phát bằng RAM | Đọc theo khối (`_read_blocks`), bắt đầu từng lượt một; `test_blockwise_reading_matches_numpy` |
+| Năm lượt physics loss dừng giữa chừng: không cấp phát được 1–2 MiB | Đối chiếu giờ lỗi với sự kiện 2004 của Windows | Một chương trình Python khác chiếm 7.5–7.9 GB, hết bộ nhớ có thể cấp phát | `run_on_ac.py --min-free-gb`: chỉ bắt đầu lượt mới khi còn đủ bộ nhớ; chạy tiếp từ checkpoint |

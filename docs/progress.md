@@ -1,5 +1,15 @@
 # Progress log (newest first)
 
+## 2026-12-29, 10:46: project now runs from drive D
+- Copy checked against the folder on C: tracked files, `runs/` and `results/` identical byte by byte; the three dataset hashes
+  match the ones below; 142 of 142 checkpoint files load. The copy on C is kept and must not be used for training.
+- `.venv` paths rewritten for D (editable install, activate scripts, launchers); `import nopde` resolves to D from any folder.
+- Full test suite: 77 pass.
+- New `scripts/run_on_ac.py` replaces a queue script that lived outside the repository. Tested with a fake power signal:
+  pause, resume without lost or repeated epochs, and no restart after a run is killed.
+- Resume command (Burgers first, then Navier-Stokes):
+  `python scripts/run_on_ac.py --sweep configs/sweep_burgers.yaml configs/tune_ns_1600.yaml --workers 7`
+
 ## 2026-12-29, 10:28: paused to move the project to drive D
 - All training stopped at saved checkpoints; nothing restarts by itself. All 142 checkpoint files load. Test splits unscored.
 - `configs/sweep_burgers.yaml`: 34 of 42 finished. Partial: fno_data100 seed 1 (epoch 99/100), seed 2 (43/100).

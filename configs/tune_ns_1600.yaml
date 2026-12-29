@@ -1,0 +1,14 @@
+# Second learning-rate selection for Navier-Stokes, on VALIDATION only, with 1600 training
+# trajectories and 8000 steps. Three values per model, around the best one of configs/tune_ns.yaml.
+# Two of the nine runs already exist in configs/trial_ns_data.yaml:
+#   FNO 1e-2 = trial_fno_1600, U-Net 3e-3 = trial_unet_1600.
+# FNO goes up to 1e-1 because 3e-2, the largest value tried before, was its best.
+seeds: [0]
+runs:
+  - {name: tune1600_cnn_lr3e-4, config: ns_cnn.yaml, set: [train.lr=3e-4, data.dir=data/navier_stokes_1600, data.n_train=1600, train.n_train=1600, train.pairs_per_traj=2]}
+  - {name: tune1600_cnn_lr1e-3, config: ns_cnn.yaml, set: [train.lr=1e-3, data.dir=data/navier_stokes_1600, data.n_train=1600, train.n_train=1600, train.pairs_per_traj=2]}
+  - {name: tune1600_cnn_lr3e-3, config: ns_cnn.yaml, set: [train.lr=3e-3, data.dir=data/navier_stokes_1600, data.n_train=1600, train.n_train=1600, train.pairs_per_traj=2]}
+  - {name: tune1600_unet_lr1e-3, config: ns_unet.yaml, set: [train.lr=1e-3, data.dir=data/navier_stokes_1600, data.n_train=1600, train.n_train=1600, train.pairs_per_traj=2]}
+  - {name: tune1600_unet_lr1e-2, config: ns_unet.yaml, set: [train.lr=1e-2, data.dir=data/navier_stokes_1600, data.n_train=1600, train.n_train=1600, train.pairs_per_traj=2]}
+  - {name: tune1600_fno_lr3e-2, config: ns_fno.yaml, set: [train.lr=3e-2, data.dir=data/navier_stokes_1600, data.n_train=1600, train.n_train=1600, train.pairs_per_traj=2]}
+  - {name: tune1600_fno_lr1e-1, config: ns_fno.yaml, set: [train.lr=1e-1, data.dir=data/navier_stokes_1600, data.n_train=1600, train.n_train=1600, train.pairs_per_traj=2]}

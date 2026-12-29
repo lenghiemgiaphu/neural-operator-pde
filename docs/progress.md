@@ -1,5 +1,21 @@
 # Progress log (newest first)
 
+## 2026-12-29: Navier-Stokes needs more data, not more steps
+- Learning rate 3e-2 (400 trajectories, validation, seed 0): FNO **0.1596**, CNN 0.361, U-Net 0.372. The last two failed
+  to train. The FNO's best value is on the edge of the grid again, but only 1.5% better than 1e-2 (one seed).
+- Data trial (`configs/trial_ns_data.yaml`, validation, seed 0; the validation file is identical in both datasets):
+
+  | model | 400 traj, 8000 steps | 1600 traj, 8000 steps | 1600 traj, 32000 steps |
+  |---|---|---|---|
+  | FNO, lr 1e-2 | 0.162 | 0.140 | 0.145 |
+  | U-Net, lr 3e-3 | 0.153 | 0.129 | running |
+
+- The first 400 training trajectories of the two datasets are not the same: all viscosities are drawn before the initial
+  conditions, so `n_train` changes the initial conditions. Same distribution, independent sample.
+- At 32000 steps the FNO's training loss falls to 0.093 while validation stays at 0.145: still limited by data.
+  A larger set at this storage grid does not fit on the disk (6.1 GB free).
+- Running: `configs/tune_ns_1600.yaml` (three learning rates per model at 1600 trajectories).
+
 ## 2026-12-29: why are the Navier-Stokes errors large?
 - NS tuning, first round finished. Best validation error, seed 0 (persistence 0.372): FNO 0.162 (lr 1e-2), CNN 0.156 (1e-3),
   U-Net 0.153 (3e-3). CNN over the grid: 0.158, 0.156, 0.159, 0.166. lr 3e-2 is running for all three.

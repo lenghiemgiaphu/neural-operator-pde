@@ -1,5 +1,23 @@
 # Progress log (newest first)
 
+## 2026-12-30, 01:15: Burgers physics-loss runs finished (12 of 12)
+- Best validation relative L2, 3 seeds, mean and standard deviation. Test splits unscored.
+
+  | run | physics weight | mean | std | minutes per run |
+  |---|---|---|---|---|
+  | fno | 0 | 1.706e-3 | 4.9e-5 | 55 |
+  | fno_phys001 | 0.01 | 1.727e-3 | 2.9e-5 | 280 |
+  | fno_phys01 | 0.1 | 1.693e-3 | 4.6e-5 | 282 |
+  | fno_phys1 | 1.0 | 1.327e-3 | 3.3e-5 | 262 |
+  | fno_data100 | 0 | 3.049e-3 | 6.9e-5 | 38 |
+  | fno_data100_phys01 | 0.1 | 2.890e-3 | 8.7e-5 | 241 |
+
+- Weight 1.0 lowers the error by 22 %, in all three seeds. Weights 0.01 and 0.1 change nothing visible. With 100
+  trajectories, weight 0.1 lowers the mean by 5 %, but the seed ranges overlap.
+- Limits: 1.0 is the largest weight tried, so the best weight may be larger. Physics runs take about 5x as long, and
+  fno_width64 reaches 1.337e-3 without physics loss. Times were measured under varying load.
+- Next: `data/navier_stokes_6400` and `configs/trial_ns_data_6400.yaml` run automatically.
+
 ## 2026-12-29, 22:00: five physics-loss runs ran out of memory and resume from checkpoints
 - 5 of 12 runs finished. Five others stopped with "not enough memory" (one at 21:01, four at 21:22). Windows logged two
   Python processes, not started by our runner, holding 7.6-7.9 GB each at those times; the machine has no pagefile.

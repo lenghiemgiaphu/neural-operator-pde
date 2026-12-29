@@ -3,6 +3,7 @@
 | burgers | cnn | 135315 | 3 | 1.1436e-03 | 4.6e-05 |
 | burgers | fno | 137601 | 3 | 1.7059e-03 | 4.9e-05 |
 | burgers | fno_data100 | 137601 | 3 | 3.0488e-03 | 6.9e-05 |
+| burgers | fno_data100_phys01 | 137601 | 3 | 2.8903e-03 | 8.7e-05 |
 | burgers | fno_data250 | 137601 | 3 | 2.0938e-03 | 2.0e-05 |
 | burgers | fno_data500 | 137601 | 3 | 1.8468e-03 | 1.4e-05 |
 | burgers | fno_grid | 137665 | 3 | 1.7241e-03 | 2.7e-05 |
@@ -10,8 +11,9 @@
 | burgers | fno_maxlag5 | 137601 | 3 | 9.1253e-04 | 9.0e-06 |
 | burgers | fno_modes24 | 203137 | 3 | 1.6291e-03 | 4.3e-05 |
 | burgers | fno_modes8 | 72065 | 3 | 2.1443e-03 | 3.6e-05 |
-| burgers | fno_phys001 | 137601 | 2 | 1.7166e-03 | 3.3e-05 |
-| burgers | fno_phys01 | 137601 | 2 | 1.7189e-03 | 1.1e-05 |
+| burgers | fno_phys001 | 137601 | 3 | 1.7265e-03 | 2.9e-05 |
+| burgers | fno_phys01 | 137601 | 3 | 1.6930e-03 | 4.6e-05 |
+| burgers | fno_phys1 | 137601 | 3 | 1.3270e-03 | 3.3e-05 |
 | burgers | fno_soft_ic | 137601 | 3 | 1.9676e-03 | 1.0e-04 |
 | burgers | fno_width16 | 34497 | 3 | 3.0060e-03 | 4.9e-05 |
 | burgers | fno_width64 | 549633 | 3 | 1.3373e-03 | 1.7e-05 |

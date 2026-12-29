@@ -1,0 +1,7 @@
+# Main Navier-Stokes comparison: 6400 trajectories, 32000 steps, learning rates locked in the ns_*.yaml files.
+# The CNN comes first because it takes about 10x as long as the others.
+seeds: [0, 1, 2]
+runs:
+  - {name: cnn, config: ns_cnn.yaml, set: [data.dir=data/navier_stokes_6400, data.n_train=6400, train.n_train=6400, train.pairs_per_traj=1, train.epochs=80]}
+  - {name: unet, config: ns_unet.yaml, set: [data.dir=data/navier_stokes_6400, data.n_train=6400, train.n_train=6400, train.pairs_per_traj=1, train.epochs=80]}
+  - {name: fno, config: ns_fno.yaml, set: [data.dir=data/navier_stokes_6400, data.n_train=6400, train.n_train=6400, train.pairs_per_traj=1, train.epochs=80]}

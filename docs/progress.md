@@ -1,5 +1,20 @@
 # Progress log (newest first)
 
+## 2026-12-30, 06:55: 6400-trajectory trial finished, main Navier-Stokes sweep prepared
+- Best validation error, seed 0 (the validation files of both datasets are byte-identical; persistence 0.372):
+
+  | trajectories | steps | FNO | U-Net |
+  |---|---|---|---|
+  | 1600 | 8000 | 0.1403 | 0.1290 |
+  | 1600 | 32000 | 0.1446 | 0.1331 |
+  | 6400 | 8000 | 0.1340 | 0.1239 |
+  | 6400 | 32000 | **0.1233** | **0.1146** |
+
+- Best against best: FNO -12.1 %, U-Net -11.1 %. Both pass the 10 % rule, so the main sweep uses 6400 and 32000 steps
+  (`configs/sweep_ns.yaml`, 3 models x 3 seeds, validation only).
+- Measured with 7 busy threads, 32000 steps take about 1.1 h (FNO), 2.8 h (U-Net) and 19-23 h (CNN).
+- Also running: Burgers physics weights 3 and 10, seed 0 (`runs/log_physics_weight.txt`).
+
 ## 2026-12-30, 01:15: Burgers physics-loss runs finished (12 of 12)
 - Best validation relative L2, 3 seeds, mean and standard deviation. Test splits unscored.
 

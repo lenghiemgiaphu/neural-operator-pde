@@ -32,8 +32,12 @@
 | burgers | unet | 143236 | 3 | 1.9590e-03 | 2.2e-05 |
 | navier_stokes | trial_fno_1600 | 148465 | 1 | 1.4034e-01 | nan |
 | navier_stokes | trial_fno_1600_long | 148465 | 1 | 1.4462e-01 | nan |
+| navier_stokes | trial_fno_6400 | 148465 | 1 | 1.3396e-01 | nan |
+| navier_stokes | trial_fno_6400_long | 148465 | 1 | 1.2334e-01 | nan |
 | navier_stokes | trial_unet_1600 | 154468 | 1 | 1.2899e-01 | nan |
 | navier_stokes | trial_unet_1600_long | 154468 | 1 | 1.3307e-01 | nan |
+| navier_stokes | trial_unet_6400 | 154468 | 1 | 1.2391e-01 | nan |
+| navier_stokes | trial_unet_6400_long | 154468 | 1 | 1.1463e-01 | nan |
 | navier_stokes | tune1600_cnn_lr1e-3 | 146152 | 1 | 1.3213e-01 | nan |
 | navier_stokes | tune1600_cnn_lr3e-3 | 146152 | 1 | 1.3970e-01 | nan |
 | navier_stokes | tune1600_cnn_lr3e-4 | 146152 | 1 | 1.4252e-01 | nan |

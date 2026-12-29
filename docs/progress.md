@@ -1,5 +1,19 @@
 # Progress log (newest first)
 
+## 2026-12-29, 10:28: paused to move the project to drive D
+- All training stopped at saved checkpoints; nothing restarts by itself. All 142 checkpoint files load. Test splits unscored.
+- `configs/sweep_burgers.yaml`: 34 of 42 finished. Partial: fno_data100 seed 1 (epoch 99/100), seed 2 (43/100).
+  Queued: fno_data250 and fno_data500, seeds 0-2.
+- `configs/tune_ns_1600.yaml`: 0 of 7 finished. Partial: CNN 3e-4, 1e-3, 3e-3 (epoch 1/40 each, about 10 min per epoch),
+  U-Net 1e-3 (3/40). Queued: U-Net 1e-2, FNO 3e-2, FNO 1e-1.
+- `configs/tune_ns.yaml` (15) and `configs/trial_ns_data.yaml` (4): finished.
+- Resume: run the same sweep again from the new project root. Finished runs are skipped, partial ones continue from `last.pt`.
+- After the move: rebuild `.venv` (it stores the old absolute path), run the tests, compare the dataset hashes
+  (`nopde.data.dataset.dataset_hash`):
+  - `data/burgers`: defcfc83fc2162cdaf8cf51c4cbeb5f0f6842188cfd9333d5f485d632cc70caf
+  - `data/navier_stokes`: 9049de6d025f6934fd360ca7f9a69e36541f99992fa3e39d83b40c930489af08
+  - `data/navier_stokes_1600`: aadaeb6c7827cc2071d0df73f9c4dbcb224291a5d99122445cf8d993f70544ce
+
 ## 2026-12-29: Navier-Stokes needs more data, not more steps
 - Learning rate 3e-2 (400 trajectories, validation, seed 0): FNO **0.1596**, CNN 0.361, U-Net 0.372. The last two failed
   to train. The FNO's best value is on the edge of the grid again, but only 1.5% better than 1e-2 (one seed).

@@ -1,5 +1,23 @@
 # Progress log (newest first)
 
+## 2026-12-29, 19:35: Navier-Stokes learning rates chosen
+- Best validation error at 1600 trajectories, 8000 steps, seed 0 (persistence 0.372), minutes per run in brackets:
+
+  | lr | CNN | U-Net | FNO |
+  |---|---|---|---|
+  | 3e-4 | 0.1425 (495) | | |
+  | 1e-3 | **0.1321** (485) | 0.1331 (71) | |
+  | 3e-3 | 0.1397 (485) | **0.1290** (84) | |
+  | 1e-2 | | 0.3718, did not learn | **0.1403** (40) |
+  | 3e-2 | | | 0.1532 |
+  | 1e-1 | | | 0.3718, did not learn |
+
+- Burgers physics loss: 4 of 12 runs finished, the rest running (`configs/sweep_burgers_physics.yaml`, queued per seed).
+- Next: generate `data/navier_stokes_6400` and run `configs/trial_ns_data_6400.yaml` on validation. The main Navier-Stokes
+  experiment has not started. Rule fixed before the trial: use 6400 trajectories only if the best validation error of
+  both FNO and U-Net falls by at least 10 %.
+- Solver cost measured under load: 114 s for 10 trajectories on one thread.
+
 ## 2026-12-29, 11:35: Burgers main sweep finished (42 of 42)
 - Validation relative L2, mean of lags 1, 5, 10 over all starts, 3 seeds (seeds change initialisation and batch order only;
   the data are fixed). Test splits unscored. Full table: `results/tables/validation.md` (`scripts/make_tables.py`).

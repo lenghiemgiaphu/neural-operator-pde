@@ -5,6 +5,7 @@ to u(s + lag) does not depend on s.
 """
 import hashlib
 import json
+import zipfile
 from pathlib import Path
 
 import numpy as np
@@ -33,15 +34,50 @@ def dataset_hash(data_dir: str) -> str:
     digest = hashlib.sha256()
     for path in sorted(Path(data_dir).glob("*.npz")):
         digest.update(path.name.encode())
-        with np.load(path) as f:
-            for key in sorted(f.files):
-                digest.update(f[key].tobytes())
+        for key in ("nu", "u"):  # sorted order
+            for block in _read_blocks(path, key):
+                digest.update(block.tobytes())
     return digest.hexdigest()
 
 
-def load_split(data_dir: str, split: str):
-    with np.load(Path(data_dir) / f"{split}.npz") as f:
-        return torch.from_numpy(f["u"]), torch.from_numpy(f["nu"])
+def _read_blocks(path: Path, key: str, rows: int = 64):
+    """Yield one array of an .npz file in blocks of ``rows`` along the first axis.
+
+    ``np.load`` would allocate the whole array, several GB for Navier-Stokes.
+    """
+    fmt = np.lib.format
+    with zipfile.ZipFile(path) as archive, archive.open(f"{key}.npy") as f:
+        version = fmt.read_magic(f)
+        read_header = fmt.read_array_header_1_0 if version == (1, 0) else fmt.read_array_header_2_0
+        shape, fortran, dtype = read_header(f)
+        if fortran:
+            raise ValueError(f"{path}: Fortran order is not supported")
+        row_bytes = dtype.itemsize * int(np.prod(shape[1:], dtype=np.int64))
+        for start in range(0, shape[0], rows):
+            n = min(rows, shape[0] - start)
+            data = f.read(n * row_bytes)
+            yield np.frombuffer(data, dtype=dtype).reshape(n, *shape[1:])
+
+
+def load_split(data_dir: str, split: str, resolution: int | None = None, ndim: int = 1,
+               n_traj: int | None = None):
+    """Trajectories u (N, T, *grid) and viscosities nu (N,) of one split.
+
+    ``resolution`` keeps only the point values of a coarser grid (``ndim`` space axes) and
+    ``n_traj`` only the first trajectories, without ever holding the full array in memory.
+    """
+    path = Path(data_dir) / f"{split}.npz"
+    nu = np.concatenate(list(_read_blocks(path, "nu")))[:n_traj]
+    blocks, count = [], 0
+    for block in _read_blocks(path, "u"):
+        if resolution is not None:
+            block = subsample(block, resolution, ndim)
+        block = block[: len(nu) - count].copy()
+        blocks.append(block)
+        count += len(block)
+        if count == len(nu):
+            break
+    return torch.from_numpy(np.concatenate(blocks)), torch.from_numpy(nu)
 
 
 def pair_batches(u, nu, *, dt_save, max_lag, pairs_per_traj, batch_size, seed, epoch):

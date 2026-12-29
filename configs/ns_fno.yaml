@@ -17,5 +17,5 @@ data:
   ic_kmax: 6
   forcing_amplitude: 0.1
 model: {name: fno, width: 12, modes: 8, n_layers: 4}
-train: {n_train: 400, resolution: 32, batch_size: 16, epochs: 40}
+train: {n_train: 400, resolution: 32, batch_size: 16, epochs: 40, lr: 1.0e-2}   # lr: configs/tune_ns_1600.yaml
 eval: {resolutions: [32, 64, 128], batch_size: 50}

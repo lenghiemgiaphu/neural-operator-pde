@@ -12,7 +12,7 @@ import numpy as np
 import torch
 import yaml
 
-from .data.dataset import check_dataset, dataset_hash, load_split, pair_batches, subsample
+from .data.dataset import check_dataset, dataset_hash, load_split, pair_batches
 from .data.generate import SPLITS
 from .evaluate import evaluate_lag
 from .losses import physics_loss, relative_l2, spectral_resample
@@ -98,11 +98,9 @@ def train(cfg: dict, run_dir: str | Path, device: str = "cpu",
     t, data, pde = cfg["train"], cfg["data"], cfg["pde"]
     ndim = 1 if pde == "burgers" else 2
 
-    u_train, nu_train = load_split(data["dir"], "train")
+    u_train, nu_train = load_split(data["dir"], "train", t["resolution"], ndim, t["n_train"])
     if t["n_train"] > len(u_train):
         raise ValueError("train.n_train exceeds the generated data")
-    u_train = subsample(u_train[: t["n_train"]], t["resolution"], ndim).contiguous()
-    nu_train = nu_train[: t["n_train"]]
     u_val, nu_val = load_split(data["dir"], "val")
 
     model = build_model(cfg).to(device)

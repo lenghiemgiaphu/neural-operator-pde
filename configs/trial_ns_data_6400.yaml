@@ -1,0 +1,10 @@
+# Does Navier-Stokes gain from 6400 instead of 1600 training trajectories?
+# VALIDATION only, one seed. Compare with configs/trial_ns_data.yaml: same models, learning
+# rates, batch size and numbers of steps (8000, and 32000 for *_long).
+# One pair per trajectory and epoch, so 8000 steps are 20 epochs instead of 40.
+seeds: [0]
+runs:
+  - {name: trial_unet_6400_long, config: ns_unet.yaml, set: [train.lr=3e-3, data.dir=data/navier_stokes_6400, data.n_train=6400, train.n_train=6400, train.pairs_per_traj=1, train.epochs=80]}
+  - {name: trial_fno_6400_long, config: ns_fno.yaml, set: [train.lr=1e-2, data.dir=data/navier_stokes_6400, data.n_train=6400, train.n_train=6400, train.pairs_per_traj=1, train.epochs=80]}
+  - {name: trial_unet_6400, config: ns_unet.yaml, set: [train.lr=3e-3, data.dir=data/navier_stokes_6400, data.n_train=6400, train.n_train=6400, train.pairs_per_traj=1, train.epochs=20]}
+  - {name: trial_fno_6400, config: ns_fno.yaml, set: [train.lr=1e-2, data.dir=data/navier_stokes_6400, data.n_train=6400, train.n_train=6400, train.pairs_per_traj=1, train.epochs=20]}

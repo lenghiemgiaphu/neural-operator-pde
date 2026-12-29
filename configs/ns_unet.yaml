@@ -1,3 +1,4 @@
 base: ns_fno.yaml
 name: ns_unet
 model: {name: unet, depth: 3, match_params: 148465}
+train: {lr: 3.0e-3}   # chosen on validation: configs/tune_ns_1600.yaml

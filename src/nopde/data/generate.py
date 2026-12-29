@@ -52,13 +52,20 @@ def make_split(cfg: dict, split: str, workers: int = 1) -> dict:
     ic = make_ic(rng, count, n, d["ic_kmax"], d["ic_alpha"], d["ic_amplitude"])
     size = d["solver_batch"]
     jobs = [(cfg, ic[i : i + size], nu[i : i + size]) for i in range(0, count, size)]
+    # Filled in place: joining a list of chunks would need twice the memory.
+    u = np.empty((count, d["n_snapshots"], *[d["n_store"]] * (ic.ndim - 1)), dtype=np.float32)
+
+    def fill(chunks) -> None:
+        for i, chunk in zip(range(0, count, size), chunks):
+            u[i : i + size] = chunk
+
     if workers > 1:
         with ProcessPoolExecutor(workers) as pool:
-            chunks = list(pool.map(_solve_chunk, jobs))
+            fill(pool.map(_solve_chunk, jobs))
     else:
-        chunks = [_solve_chunk(job) for job in jobs]
+        fill(map(_solve_chunk, jobs))
     print(f"  {split}: {count} trajectories", flush=True)
-    return {"u": np.concatenate(chunks), "nu": nu.astype(np.float32)}
+    return {"u": u, "nu": nu.astype(np.float32)}
 
 
 def generate_all(cfg: dict, overwrite: bool = False, workers: int = 1) -> None:

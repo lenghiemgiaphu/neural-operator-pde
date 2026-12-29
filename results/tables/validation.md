@@ -10,6 +10,8 @@
 | burgers | fno_maxlag5 | 137601 | 3 | 9.1253e-04 | 9.0e-06 |
 | burgers | fno_modes24 | 203137 | 3 | 1.6291e-03 | 4.3e-05 |
 | burgers | fno_modes8 | 72065 | 3 | 2.1443e-03 | 3.6e-05 |
+| burgers | fno_phys001 | 137601 | 2 | 1.7166e-03 | 3.3e-05 |
+| burgers | fno_phys01 | 137601 | 2 | 1.7189e-03 | 1.1e-05 |
 | burgers | fno_soft_ic | 137601 | 3 | 1.9676e-03 | 1.0e-04 |
 | burgers | fno_width16 | 34497 | 3 | 3.0060e-03 | 4.9e-05 |
 | burgers | fno_width64 | 549633 | 3 | 1.3373e-03 | 1.7e-05 |
@@ -30,6 +32,13 @@
 | navier_stokes | trial_fno_1600_long | 148465 | 1 | 1.4462e-01 | nan |
 | navier_stokes | trial_unet_1600 | 154468 | 1 | 1.2899e-01 | nan |
 | navier_stokes | trial_unet_1600_long | 154468 | 1 | 1.3307e-01 | nan |
+| navier_stokes | tune1600_cnn_lr1e-3 | 146152 | 1 | 1.3213e-01 | nan |
+| navier_stokes | tune1600_cnn_lr3e-3 | 146152 | 1 | 1.3970e-01 | nan |
+| navier_stokes | tune1600_cnn_lr3e-4 | 146152 | 1 | 1.4252e-01 | nan |
+| navier_stokes | tune1600_fno_lr1e-1 | 148465 | 1 | 3.7177e-01 | nan |
+| navier_stokes | tune1600_fno_lr3e-2 | 148465 | 1 | 1.5317e-01 | nan |
+| navier_stokes | tune1600_unet_lr1e-2 | 154468 | 1 | 3.7177e-01 | nan |
+| navier_stokes | tune1600_unet_lr1e-3 | 154468 | 1 | 1.3308e-01 | nan |
 | navier_stokes | tune_cnn_lr1e-2 | 146152 | 1 | 1.6571e-01 | nan |
 | navier_stokes | tune_cnn_lr1e-3 | 146152 | 1 | 1.5616e-01 | nan |
 | navier_stokes | tune_cnn_lr3e-2 | 146152 | 1 | 3.6116e-01 | nan |

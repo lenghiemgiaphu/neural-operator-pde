@@ -159,3 +159,22 @@ def test_tables_separate_pdes_and_report_validation(tmp_path):
                     "--out", tmp_path / "out"], check=True)
     assert len((tmp_path / "out/results.csv").read_text().split()) == 1 + 4
     assert len((tmp_path / "out/validation.csv").read_text().split()) == 1 + 2
+
+
+def test_blockwise_reading_matches_numpy(tmp_path):
+    """Streaming must give the same values and the same hash as loading everything."""
+    import hashlib
+
+    from nopde.data.dataset import dataset_hash, load_split, subsample
+
+    rng = np.random.default_rng(0)
+    u = rng.normal(size=(150, 3, 8, 8)).astype(np.float32)  # more than two blocks
+    nu = rng.uniform(size=150).astype(np.float32)
+    np.savez(tmp_path / "train.npz", u=u, nu=nu)
+    u_all, nu_all = load_split(tmp_path, "train")
+    assert np.array_equal(u_all.numpy(), u) and np.array_equal(nu_all.numpy(), nu)
+    u_part, nu_part = load_split(tmp_path, "train", resolution=4, ndim=2, n_traj=100)
+    assert np.array_equal(u_part.numpy(), subsample(u[:100], 4, 2))
+    assert np.array_equal(nu_part.numpy(), nu[:100])
+    expected = hashlib.sha256(b"train.npz" + nu.tobytes() + u.tobytes()).hexdigest()
+    assert dataset_hash(tmp_path) == expected

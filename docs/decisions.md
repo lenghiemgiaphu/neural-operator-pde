@@ -25,6 +25,7 @@ Status values: **tentative** (scaffold default, to be reviewed) or **confirmed**
 | 18 | NS experiment: train grid 32, 400 trajectories, 40 epochs, about 148k parameters per model; stored at 128 | no GPU: the 2D CNN at the scaffold size took about 17 s per step; now about 4 h per CNN run, 0.55 h U-Net, 0.27 h FNO (7-8 processes, 1 thread each) | confirmed for this machine |
 | 19 | Learning rate chosen per model on validation, seed 0, from 3e-4, 1e-3, 3e-3, 1e-2 | equal number of trials; 3e-4 added for all models after the CNN's best value sat on the edge of the first grid. Burgers: CNN 1e-3, FNO 3e-3, U-Net 3e-3, all inside the grid | Burgers confirmed, NS running |
 | 20 | Models are matched on parameter count, not on compute | a Burgers CNN run takes about 3.5x as long as an FNO run, so report time next to error | confirmed |
+| 21 | Navier-Stokes main experiment: 1600 training trajectories, 8000 steps (replaces 400 in row 18) | validation error fell from 0.162 to 0.140 (FNO) and 0.153 to 0.129 (U-Net); 4x more steps did not help either model; a larger set does not fit on the disk | one seed; learning rates being retuned |
 
 Rows 1, 2, 3, 4, 9 and 11 were also checked in the audit and hold; see `audit.md`, "Checked and found correct".
 

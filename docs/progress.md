@@ -8,11 +8,11 @@
   | model | 400 traj, 8000 steps | 1600 traj, 8000 steps | 1600 traj, 32000 steps |
   |---|---|---|---|
   | FNO, lr 1e-2 | 0.162 | 0.140 | 0.145 |
-  | U-Net, lr 3e-3 | 0.153 | 0.129 | running |
+  | U-Net, lr 3e-3 | 0.153 | 0.129 | 0.133 |
 
 - The first 400 training trajectories of the two datasets are not the same: all viscosities are drawn before the initial
   conditions, so `n_train` changes the initial conditions. Same distribution, independent sample.
-- At 32000 steps the FNO's training loss falls to 0.093 while validation stays at 0.145: still limited by data.
+- At 32000 steps training loss falls (FNO 0.093, U-Net 0.071) but validation does not improve: still limited by data.
   A larger set at this storage grid does not fit on the disk (6.1 GB free).
 - Running: `configs/tune_ns_1600.yaml` (three learning rates per model at 1600 trajectories).
 

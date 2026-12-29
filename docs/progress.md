@@ -17,6 +17,8 @@
 - Limits: 1.0 is the largest weight tried, so the best weight may be larger. Physics runs take about 5x as long, and
   fno_width64 reaches 1.337e-3 without physics loss. Times were measured under varying load.
 - Next: `data/navier_stokes_6400` and `configs/trial_ns_data_6400.yaml` run automatically.
+- Queued after that trial: weights 3 and 10, seed 0 (`configs/trial_burgers_physics_weight.yaml`). If one beats weight 1.0, run two
+  more seeds of the best. If 10 is best, report the edge of the grid and stop extending it.
 
 ## 2026-12-29, 22:00: five physics-loss runs ran out of memory and resume from checkpoints
 - 5 of 12 runs finished. Five others stopped with "not enough memory" (one at 21:01, four at 21:22). Windows logged two

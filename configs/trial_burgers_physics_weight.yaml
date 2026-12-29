@@ -1,0 +1,6 @@
+# Larger physics weights than sweep_burgers_physics.yaml, whose best weight (1.0) was its largest.
+# Seed 0, validation only. Two more seeds follow only for the best weight, and only if it beats fno_phys1 (1.33e-3).
+seeds: [0]
+runs:
+  - {name: fno_phys3, config: burgers_fno_physics.yaml, set: [train.physics_weight=3.0]}
+  - {name: fno_phys10, config: burgers_fno_physics.yaml, set: [train.physics_weight=10.0]}

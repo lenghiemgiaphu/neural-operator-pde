@@ -1,5 +1,26 @@
 # Progress log (newest first)
 
+## 2026-12-31, 05:50: main Navier-Stokes sweep finished (9 of 9)
+- `configs/sweep_ns.yaml`: 6400 trajectories, 32000 steps, training grid 32. Best validation relative L2, mean of lags
+  1, 5, 10; mean and sample standard deviation over seeds 0, 1, 2; persistence 0.372. Test splits unscored.
+
+  | model | seed 0 | seed 1 | seed 2 | mean | std | minutes per run |
+  |---|---|---|---|---|---|---|
+  | U-Net | 0.1146 | 0.1156 | 0.1118 | 0.1140 | 0.0020 | 152, 151, 234 |
+  | CNN | 0.1173 | 0.1155 | 0.1145 | 0.1158 | 0.0014 | 1341, 1343, 1337 |
+  | FNO | 0.1233 | 0.1256 | 0.1222 | 0.1237 | 0.0017 | 97, 136, 129 |
+
+- The FNO has the largest error in every seed: its mean is 8.5 % above the U-Net's and 6.8 % above the CNN's. The U-Net and
+  CNN seed ranges overlap, so those two cannot be ranked.
+- Limits: learning rates were tuned with 1600 trajectories and 8000 steps. Seeds change initialisation and batch order, not
+  the data. This is validation at the training grid, not a result on other grids or viscosities. Times were measured with
+  up to five runs sharing 7 threads, so they show rough cost only.
+- Interruptions: the desktop app that hosted the runs updated itself and restarted at 14:04 on 2026-12-30, which ended the runner and
+  the five unfinished runs. They resumed from `last.pt` at 14:10. Short losses of AC power paused runs at 12:52 (2026-12-30)
+  and 02:34 (2026-12-31); they also resumed. No run failed.
+- Logs: `runs/log_sweep_ns.txt`, `runs/log_sweep_ns_resume.txt`. All checkpoints and configs are kept. Nothing is queued.
+- Next: test scoring waits until the metrics and thresholds of the paper's plan are fixed.
+
 ## 2026-12-30, 09:25: physics weights 3 and 10 do not beat 1.0
 - Burgers, seed 0, best validation error: weight 0: 1.650e-3; 1.0: 1.365e-3; 3: 1.387e-3; 10: 1.741e-3.
   Weight 1.0 stays the choice, and the best weight is no longer at the edge of the grid. No further seeds are run.

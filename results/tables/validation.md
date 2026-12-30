@@ -32,6 +32,8 @@
 | burgers | tune_unet_lr3e-3 | 143236 | 1 | 1.9814e-03 | nan |
 | burgers | tune_unet_lr3e-4 | 143236 | 1 | 7.4843e-03 | nan |
 | burgers | unet | 143236 | 3 | 1.9590e-03 | 2.2e-05 |
+| navier_stokes | cnn | 146152 | 3 | 1.1579e-01 | 1.4e-03 |
+| navier_stokes | fno | 148465 | 3 | 1.2370e-01 | 1.7e-03 |
 | navier_stokes | trial_fno_1600 | 148465 | 1 | 1.4034e-01 | nan |
 | navier_stokes | trial_fno_1600_long | 148465 | 1 | 1.4462e-01 | nan |
 | navier_stokes | trial_fno_6400 | 148465 | 1 | 1.3396e-01 | nan |
@@ -62,3 +64,4 @@
 | navier_stokes | tune_unet_lr3e-2 | 154468 | 1 | 3.7177e-01 | nan |
 | navier_stokes | tune_unet_lr3e-3 | 154468 | 1 | 1.5263e-01 | nan |
 | navier_stokes | tune_unet_lr3e-4 | 154468 | 1 | 1.8053e-01 | nan |
+| navier_stokes | unet | 154468 | 3 | 1.1400e-01 | 2.0e-03 |

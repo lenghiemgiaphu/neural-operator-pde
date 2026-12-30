@@ -1,0 +1,20 @@
+# Shift sets for the step-doubling indicator. Training range: nu 0.05 to 0.2, ic_kmax 8, ic_alpha 2.
+config: burgers_fno.yaml
+dir: data/burgers_shift
+count: 100
+lags: [2, 4, 10]   # in saved snapshots; each is compared with two steps of half the length
+conditions:
+  - {name: in_range, nu: [0.05, 0.2]}
+  - {name: nu_0.035, nu: [0.035, 0.035]}
+  - {name: nu_0.02, nu: [0.02, 0.02]}
+  - {name: nu_0.3, nu: [0.3, 0.3]}
+  - {name: nu_0.5, nu: [0.5, 0.5]}
+  - {name: k4, nu: [0.05, 0.2], ic_kmax: 4}
+  - {name: k16, nu: [0.05, 0.2], ic_kmax: 16}
+  - {name: k24, nu: [0.05, 0.2], ic_kmax: 24}
+  - {name: slope1, nu: [0.05, 0.2], ic_alpha: 1.0}
+  - {name: slope0.5, nu: [0.05, 0.2], ic_alpha: 0.5}
+  - {name: k16_slope1, nu: [0.05, 0.2], ic_kmax: 16, ic_alpha: 1.0}
+  - {name: k16_slope0.5, nu: [0.05, 0.2], ic_kmax: 16, ic_alpha: 0.5}
+  - {name: k24_slope0.5, nu: [0.05, 0.2], ic_kmax: 24, ic_alpha: 0.5}
+  - {name: nu_0.02_slope1, nu: [0.02, 0.02], ic_alpha: 1.0}

@@ -12,6 +12,7 @@ from ..solvers.initial_conditions import random_field_1d, random_field_2d
 from ..solvers.navier_stokes import solve_navier_stokes, standard_forcing
 
 # name -> (stream id, size key, viscosity range key). Never reuse a stream id.
+# Streams 5 and 6 belong to the shift sets in shift.py.
 SPLITS = {
     "train": (0, "n_train", "nu_train"),
     "val": (1, "n_val", "nu_train"),

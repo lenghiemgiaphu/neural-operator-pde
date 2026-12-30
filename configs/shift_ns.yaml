@@ -1,0 +1,20 @@
+# Shift sets for the step-doubling indicator. Training range: nu 5e-3 to 2e-2, ic_kmax 6, ic_alpha 2.
+config: ns_fno.yaml
+set: [data.dir=data/navier_stokes_6400]   # validation split of the main sweep
+dir: data/navier_stokes_shift
+count: 40
+lags: [2, 4, 10]
+conditions:
+  - {name: in_range, nu: [5.0e-3, 2.0e-2]}
+  - {name: nu_2e-3, nu: [2.0e-3, 2.0e-3]}
+  - {name: nu_1e-3, nu: [1.0e-3, 1.0e-3], n_fine: 256}
+  - {name: nu_5e-4, nu: [5.0e-4, 5.0e-4], n_fine: 256}
+  - {name: nu_5e-2, nu: [5.0e-2, 5.0e-2]}
+  - {name: k3, nu: [5.0e-3, 2.0e-2], ic_kmax: 3}
+  - {name: k10, nu: [5.0e-3, 2.0e-2], ic_kmax: 10}
+  - {name: k14, nu: [5.0e-3, 2.0e-2], ic_kmax: 14}
+  - {name: slope1, nu: [5.0e-3, 2.0e-2], ic_alpha: 1.0}
+  - {name: slope0.5, nu: [5.0e-3, 2.0e-2], ic_alpha: 0.5}
+  - {name: k10_slope0.5, nu: [5.0e-3, 2.0e-2], ic_kmax: 10, ic_alpha: 0.5}
+  - {name: k14_slope0.5, nu: [5.0e-3, 2.0e-2], ic_kmax: 14, ic_alpha: 0.5}
+  - {name: nu_1e-3_slope1, nu: [1.0e-3, 1.0e-3], ic_alpha: 1.0, n_fine: 256}

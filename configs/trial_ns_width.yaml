@@ -1,0 +1,8 @@
+# Does a larger FNO leave the regime where one long and two short steps are equally wrong (r near 1)?
+# VALIDATION only, one seed; data and steps as in configs/sweep_ns.yaml. Rule: docs/decisions.md, H3 and stop rule.
+seeds: [0]
+runs:
+  - {name: trial_fno_w32_m12_lr1e-2, config: ns_fno.yaml, set: [model.width=32, model.modes=12, train.lr=1e-2, data.dir=data/navier_stokes_6400, data.n_train=6400, train.n_train=6400, train.pairs_per_traj=1, train.epochs=80]}
+  - {name: trial_fno_w32_m12_lr3e-3, config: ns_fno.yaml, set: [model.width=32, model.modes=12, train.lr=3e-3, data.dir=data/navier_stokes_6400, data.n_train=6400, train.n_train=6400, train.pairs_per_traj=1, train.epochs=80]}
+  - {name: trial_fno_w32_m8_lr1e-2, config: ns_fno.yaml, set: [model.width=32, model.modes=8, train.lr=1e-2, data.dir=data/navier_stokes_6400, data.n_train=6400, train.n_train=6400, train.pairs_per_traj=1, train.epochs=80]}
+  - {name: trial_fno_w32_m8_lr3e-3, config: ns_fno.yaml, set: [model.width=32, model.modes=8, train.lr=3e-3, data.dir=data/navier_stokes_6400, data.n_train=6400, train.n_train=6400, train.pairs_per_traj=1, train.epochs=80]}

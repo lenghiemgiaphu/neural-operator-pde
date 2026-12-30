@@ -29,6 +29,7 @@ Status values: **tentative** (scaffold default, to be reviewed) or **confirmed**
 | 22 | NS learning rates: FNO 1e-2, CNN 1e-3, U-Net 3e-3 | best of three per model on validation at 1600 trajectories, seed 0; each lies inside its grid | confirmed for 1600 trajectories |
 | 23 | Data files are read in blocks (`load_split`, `dataset_hash`) | loading a whole Navier-Stokes file cost 2.8 GB per process and one run ran out of memory; now about 0.8 GB, same values and hashes | confirmed by test |
 | 24 | Main Navier-Stokes runs use 6400 trajectories and 32000 steps | rule fixed before the trial: both FNO and U-Net must gain at least 10 % on validation. Best at 1600 against best at 6400: FNO 0.1403 to 0.1233 (-12.1 %), U-Net 0.1290 to 0.1146 (-11.1 %) | one seed; CNN not tried at 6400; learning rates come from 1600 trajectories and 8000 steps |
+| 25 | Physics weight 1.0 for Burgers | lowest validation error among 0.01, 0.1, 1, 3 and 10 (`configs/sweep_burgers_physics.yaml`, `configs/trial_burgers_physics_weight.yaml`) | weights 3 and 10 have one seed; 1 and 3 are within seed noise |
 
 Rows 1, 2, 3, 4, 9 and 11 were also checked in the audit and hold; see `audit.md`, "Checked and found correct".
 

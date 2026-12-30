@@ -1,5 +1,13 @@
 # Progress log (newest first)
 
+## 2026-12-30, 09:25: physics weights 3 and 10 do not beat 1.0
+- Burgers, seed 0, best validation error: weight 0: 1.650e-3; 1.0: 1.365e-3; 3: 1.387e-3; 10: 1.741e-3.
+  Weight 1.0 stays the choice, and the best weight is no longer at the edge of the grid. No further seeds are run.
+- Weights 3 and 10 have one seed, so 1.0 and 3 cannot be separated (0.02e-3 apart; the seed standard deviation is 0.03e-3).
+- Cost: 155 min per run here, 221-291 min for weight 1.0 under heavier load, 55 min for the plain FNO. fno_width64 reaches
+  1.324e-3 on seed 0 (mean 1.337e-3) in about 105 min without physics loss.
+- Main Navier-Stokes sweep: CNN at epoch 10 of 80 after 2.45 h, U-Net seeds 0 and 1 at epoch 79 of 80.
+
 ## 2026-12-30, 06:55: 6400-trajectory trial finished, main Navier-Stokes sweep prepared
 - Best validation error, seed 0 (the validation files of both datasets are byte-identical; persistence 0.372):
 

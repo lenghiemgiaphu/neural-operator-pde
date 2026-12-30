@@ -14,6 +14,8 @@
 | burgers | fno_phys001 | 137601 | 3 | 1.7265e-03 | 2.9e-05 |
 | burgers | fno_phys01 | 137601 | 3 | 1.6930e-03 | 4.6e-05 |
 | burgers | fno_phys1 | 137601 | 3 | 1.3270e-03 | 3.3e-05 |
+| burgers | fno_phys10 | 137601 | 1 | 1.7407e-03 | nan |
+| burgers | fno_phys3 | 137601 | 1 | 1.3867e-03 | nan |
 | burgers | fno_soft_ic | 137601 | 3 | 1.9676e-03 | 1.0e-04 |
 | burgers | fno_width16 | 34497 | 3 | 3.0060e-03 | 4.9e-05 |
 | burgers | fno_width64 | 549633 | 3 | 1.3373e-03 | 1.7e-05 |

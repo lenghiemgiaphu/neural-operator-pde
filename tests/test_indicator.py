@@ -8,6 +8,7 @@ import torch
 from nopde.data.shift import SHIFT_STREAMS, condition_jobs, generate_shift, load_shift
 from nopde.indicator import (auroc, error_bounds, error_ratio, relative_defect, relative_residual,
                              risk_coverage, roughness, spearman, step_doubling)
+from nopde.solvers.navier_stokes import velocity
 
 
 def exact(u, nu, delta):
@@ -104,6 +105,16 @@ def test_shift_files_are_valid_and_streams_are_independent(name):
     grid = min(d.shape[-1] for d in draws)
     flat = np.stack([d.reshape(3, -1)[0, :grid] for d in draws])
     assert np.unique(flat.round(6), axis=0).shape[0] == 4
+
+
+def test_navier_stokes_time_step_is_stable_for_every_initial_field():
+    # Regression: dt = 0.01 on the 256 grid blew up for nu_5e-4 (max |u| + |v| = 3.85).
+    spec = load_shift(Path(__file__).parents[1] / "configs/shift_ns.yaml")
+    for i in range(len(spec["conditions"])):
+        for cfg, ic, _ in condition_jobs(spec, "dev_shift", i)[0]:
+            d = cfg["data"]
+            u, v = velocity(ic, d["length"])
+            assert d["n_fine"] / 3 * (abs(u) + abs(v)).max() * d["dt"] < 2.8
 
 
 def test_generate_shift_keeps_the_requested_snapshots(tmp_path):

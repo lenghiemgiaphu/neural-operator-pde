@@ -19,7 +19,7 @@ from .generate import SPLITS, _solve_chunk
 
 SHIFT_STREAMS = {"dev_shift": 5, "test_shift": 6}
 assert not set(SHIFT_STREAMS.values()) & {stream for stream, *_ in SPLITS.values()}
-CONDITION_KEYS = {"name", "nu", "ic_kmax", "ic_alpha", "n_fine"}
+CONDITION_KEYS = {"name", "nu", "ic_kmax", "ic_alpha", "n_fine", "dt"}
 
 
 def load_shift(path: str | Path) -> dict:
@@ -40,7 +40,7 @@ def condition_jobs(spec: dict, split: str, index: int) -> tuple[list, np.ndarray
     """Solver jobs and viscosities of one condition. All random numbers are drawn here."""
     cond, cfg = spec["conditions"][index], copy.deepcopy(spec["cfg"])
     d, count = cfg["data"], spec["count"]
-    d.update({k: cond[k] for k in ("ic_kmax", "ic_alpha", "n_fine") if k in cond})
+    d.update({k: cond[k] for k in ("ic_kmax", "ic_alpha", "n_fine", "dt") if k in cond})
     d["n_snapshots"] = max(spec["lags"]) + 1
     rng = np.random.default_rng(
         np.random.SeedSequence([d["data_seed"], SHIFT_STREAMS[split], index]))

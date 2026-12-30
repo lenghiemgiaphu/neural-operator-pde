@@ -53,6 +53,10 @@ Definitions
 - Intervals: 95 % bootstrap over trajectories (within condition) and training seeds together. With 3 seeds the seed part is
   crude. A trajectory is used for all seeds of one model.
 
+Correction, 2026-12-31, before any shift set was scored: the three Navier-Stokes conditions on the 256 grid use dt = 0.005.
+With dt = 0.01 the solver blew up on one nu_5e-4 trajectory of `dev_shift` (RK4 stability limit). On the ten trajectories of
+that batch dt = 0.005 agrees with 0.0025 to 4e-8 at t = 1. Random draws, viscosities and spectra are unchanged.
+
 Hypotheses
 - H1 (Burgers; FNO, U-Net, CNN): AUROC of D >= 0.95 for each model, and the lower end of the interval of
   (AUROC of D - AUROC of the 3-seed ensemble spread) is above -0.02.

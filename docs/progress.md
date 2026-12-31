@@ -1,5 +1,22 @@
 # Progress log (newest first)
 
+## 2026-12-31, 22:20: when the defect fails, dev_shift (DEVELOPMENT data, exploratory)
+- New diagnosis `shared_error` (phi, needs the true solution). The three main models were rescored with two extra grids:
+  Burgers 23 min, Navier-Stokes 149 min wall time. All arrays that existed before are bit-identical, and
+  `dev_shift_main.md`, `_ratio.md` and `_width.md` did not change. Full table: `results/indicator/dev_shift_failure.md`.
+- Navier-Stokes: pooled AUROC of D is 0.922 / 0.928 / 0.963 (FNO / U-Net / CNN), but the mean rho of D inside the viscosity
+  conditions is 0.08 [-0.031, 0.189] / -0.07 [-0.238, 0.070] / 0.22 [0.063, 0.359]. Input roughness alone has a higher pooled
+  AUROC than D for FNO and U-Net (+0.030, +0.031, intervals above 0); for the CNN the difference is not resolved.
+- Burgers: the same rho is 0.81 / 0.76 / 0.77 and roughness is worse than D by 0.17 to 0.20. D weakens there too, at
+  nu = 0.02 (0.62 / 0.50 / 0.44) and at k24 for the FNO (0.41).
+- Spearman of phi with rho D over models x conditions: Burgers -0.91 [-0.945, -0.759], Navier-Stokes -0.78 [-0.866, -0.625].
+  r does about as well on Navier-Stokes (-0.80). The spread of the errors goes with rho on Burgers (0.80), not on
+  Navier-Stokes (-0.05).
+- Limits: association over 14 and 13 conditions, not a cause; part of it is built in, because D >= |1 - phi| e1.
+- `scripts/failure_tables.py` refers to checks F2 to F4 of `docs/decisions.md` and to `scripts/plot_indicator.py`;
+  neither exists yet. These checks were therefore not registered before the dev numbers were seen.
+- `test_shift` and all test splits remain unscored. Full test suite: 91 pass. Nothing is running.
+
 ## 2026-12-31, 15:35: wider Navier-Stokes FNO: the stop rule fires (DEVELOPMENT data, one seed)
 - `configs/trial_ns_width.yaml` finished at 14:46, 4 of 4 runs at 80 epochs. Validation relative L2 (mean of lags 1, 5, 10);
   train is the training loss of the last epoch. All values are seed 0.

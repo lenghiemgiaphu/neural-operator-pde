@@ -49,6 +49,8 @@ python scripts/verdicts.py --split test_shift
 python scripts/grid_table.py                                 # dev_shift only
 # figures, results/figures/
 python scripts/plot_indicator.py --split test_shift
+# numbers that only the text of report/main.tex quotes
+python scripts/paper_numbers.py
 ```
 
 ## Method summary

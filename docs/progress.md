@@ -1,5 +1,17 @@
 # Progress log (newest first)
 
+## 2027-01-01, 01:30: paper draft in report/, numbers checked
+- `report/main.tex` holds a full draft, `report/refs.bib` 15 entries. Every number in the draft was compared with
+  `results/`, `configs/` and the code; wrong or too strong statements were corrected. Numbers that no table held are now in
+  `results/indicator/paper_numbers.md` (`scripts/paper_numbers.py`).
+- Largest corrections: Burgers errors span four orders of magnitude, not three; the claim that D underrates the worst
+  Navier-Stokes FNO predictions holds for seed 0 only.
+- `scripts/shift_accuracy.py` now uses 40 Burgers and 8 Navier-Stokes trajectories: at most 1.2e-5 and 1.5e-4. This
+  replaces the table from three trajectories described in the entry below.
+- `results/tables/validation.md` now also lists the four wider FNOs; old rows are unchanged.
+- Not done: the draft was not compiled (no LaTeX on this machine); authors missing; open references in
+  `report/references_to_verify.md`. No scoring, no training. Full test suite: 94 pass.
+
 ## 2027-01-01: figures and supporting tables for the paper
 - `scripts/plot_indicator.py` (three figures, `results/figures/`, and `test_shift_rejection.csv`), `scripts/grid_table.py`
   (`dev_shift_grids.md`) and `scripts/shift_accuracy.py` (`results/convergence/shift_error.md`). No scoring, no training.

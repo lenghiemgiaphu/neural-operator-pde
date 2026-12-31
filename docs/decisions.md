@@ -82,7 +82,8 @@ validation r above 0.8, no more Navier-Stokes models are trained and Navier-Stok
 
 F2 to F4 were formulated after looking at dev_shift (`results/indicator/dev_shift_failure.md`) and at scratch data (seed
 4243). Their dev numbers are therefore not evidence; test_shift, with new random streams and the same conditions, decides.
-Definitions, main horizon and training grid are as above.
+Definitions, main horizon and training grid are as above. The scratch data (seed 4243) were made outside this repository
+and are not kept in it.
 
 - F1 (Burgers): H1 and H4, unchanged.
 - F2 (Navier-Stokes; FNO, U-Net, CNN): a pooled AUROC hides the failure. For each model the pooled AUROC of D is at least

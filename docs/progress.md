@@ -1,5 +1,29 @@
 # Progress log (newest first)
 
+## 2027-01-01, 00:15: test_shift scored once, final verdicts
+- Scored once, after the final analysis was committed (`8288ed0`): 111 networks in 69 run names (Burgers 17 min,
+  Navier-Stokes 38 min), training grid only, no failed run. The scoring is not repeated.
+- Verdicts (`results/indicator/test_shift_verdicts.md`, made by the new `scripts/verdicts.py`, which only reads the tables):
+
+  | claim | verdict |
+  |---|---|
+  | H1, Burgers: D ranks bad samples as well as a 3-seed ensemble | met |
+  | H2, validation r predicts how useful D is, also inside Burgers | not met |
+  | H3, a wider Navier-Stokes FNO makes D useful | not met |
+  | H4, Burgers: rejection by D reaches 80 % of the oracle's gain | met |
+  | F2, Navier-Stokes: high pooled AUROC, low rho inside the viscosity conditions | met |
+  | F3, Navier-Stokes: input roughness is as good as D (margin 0.05) | met |
+  | F4, a larger shared error phi goes with a lower rho of D, in both PDEs | met |
+
+- H3 in detail: the wide FNO (r 0.854, rho 0.217) beats fno seed 0 (0.881, 0.064) in both, but its rho is inside the range
+  of the fno seeds (0.064 to 0.365). The seed-range rule dates from dev_shift, not from the original wording of H3.
+- phi is not the whole story: the Navier-Stokes FNO has phi near 0.5 at k10_slope0.5 and k14_slope0.5, yet rho of D is only
+  0.05 and 0.02, where the ensemble reaches 0.57 and 0.56.
+- Limits: same networks and same conditions as dev_shift, only new trajectories; 3 seeds; F4 is an association and partly
+  built in, because D >= |1 - phi| e1.
+- Check: validation scores agree with the dev_shift scoring exactly for 68 of 69 files, and to 1.5e-4 (relative) for
+  `fno_width64`. Full test suite: 92 pass. The older test splits remain unscored. Nothing is running.
+
 ## 2026-12-31, 22:20: when the defect fails, dev_shift (DEVELOPMENT data, exploratory)
 - New diagnosis `shared_error` (phi, needs the true solution). The three main models were rescored with two extra grids:
   Burgers 23 min, Navier-Stokes 149 min wall time. All arrays that existed before are bit-identical, and

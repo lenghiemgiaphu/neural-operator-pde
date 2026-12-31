@@ -148,3 +148,24 @@ def test_generate_shift_keeps_the_requested_snapshots(tmp_path):
     spec["count"] = 3
     with pytest.raises(RuntimeError):
         generate_shift(spec, "dev_shift")
+
+
+def test_verdicts_follow_the_fixed_criteria():
+    """The parser must pick the right columns, and one number past a limit must flip its claim."""
+    import sys
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[1]
+    sys.path.insert(0, str(root / "scripts"))
+    from verdicts import verdicts
+    texts = [(root / f"results/indicator/dev_shift_{k}.md").read_text(encoding="utf-8")
+             for k in ("main", "ratio", "width", "failure")]
+    met = {row[0].split()[0]: row[3] for row in verdicts(*texts)}
+    assert met == {"H1": True, "H2": False, "H3": False, "H4": True,
+                   "F2": True, "F3": True, "F4": True}
+    changes = {"H1": (0, "| 0.994 |", "| 0.940 |"), "H4": (0, "| 0.98 [", "| 0.79 ["),
+               "F2": (3, "0.359]", "0.500]"), "F3": (3, "-0.036 [", "-0.051 ["),
+               "F4": (3, "-0.78 [", "-0.49 [")}
+    for claim, (i, old, new) in changes.items():
+        assert old in texts[i]
+        changed = [t.replace(old, new, 1) if j == i else t for j, t in enumerate(texts)]
+        assert not {r[0].split()[0]: r[3] for r in verdicts(*changed)}[claim], claim

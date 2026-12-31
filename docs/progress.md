@@ -1,5 +1,39 @@
 # Progress log (newest first)
 
+## 2026-12-31, 15:35: wider Navier-Stokes FNO: the stop rule fires (DEVELOPMENT data, one seed)
+- `configs/trial_ns_width.yaml` finished at 14:46, 4 of 4 runs at 80 epochs. Validation relative L2 (mean of lags 1, 5, 10);
+  train is the training loss of the last epoch. All values are seed 0.
+
+  | run | parameters | best validation | last validation | last train | minutes |
+  |---|---|---|---|---|---|
+  | fno (width 12, 8 modes) | 148465 | 0.1233 | 0.1237 | 0.1318 | 97 |
+  | w32_m8_lr1e-2 | 1055105 | 0.1211 | 0.1213 | 0.0794 | 363 |
+  | w32_m8_lr3e-3 | 1055105 | 0.1188 | 0.1218 | 0.0802 | 359 |
+  | w32_m12_lr1e-2 | 2365825 | 0.1149 | 0.1153 | 0.0709 | 453 |
+  | w32_m12_lr3e-3 | 2365825 | **0.1097** | 0.1105 | 0.0722 | 449 |
+
+- The best wide FNO is 11 % better than fno seed 0 with 16x the parameters. The wide models fit the training set much better
+  than validation (0.072 against 0.110), the current FNO does not (0.132 against 0.124): capacity was the limit before, the
+  amount of data is likely to be the limit now. Validation still fell slowly until the end, it did not turn upwards.
+- Scored on `dev_shift`, lag 10, grid 32 (`results/indicator/dev_shift_width.md`):
+
+  | run | validation r | mean within-condition rho of D | AUROC D | AUROC residual | AUROC roughness |
+  |---|---|---|---|---|---|
+  | fno seed 0 | 0.881 | 0.082 | 0.879 | 0.713 | 0.937 |
+  | fno seeds 0-2, range | 0.881-0.903 | 0.082-0.402 | 0.879-0.975 | 0.713-0.874 | 0.937-0.976 |
+  | w32_m12_lr3e-3 | 0.854 | 0.215 | 0.893 | 0.803 | 0.934 |
+
+- Stop rule: FIRES. The best run by validation error has a median validation r of 0.854, above 0.8. No more Navier-Stokes
+  models are trained and Navier-Stokes is reported as the failure case.
+- H3: not supported on dev. r is below all three fno seeds, but only slightly. rho is above fno seed 0 (0.082), yet inside the
+  range of the fno seeds and below their mean (0.224), so with one wide seed the change in rho cannot be told from seed noise.
+- `indicator_tables.py` now drops a network as a duplicate only if validation error, r and rho are all equal. The 4 networks
+  that never learned are 4 rows again; their rho is noise. With them and the 4 wide runs, Spearman of r and rho is:
+  all -0.80 [-0.857, -0.680] (103 networks), Burgers -0.31 [-0.605, 0.029] (62), Navier-Stokes -0.21 [-0.531, 0.129] (41).
+  H2 stays without support inside either PDE. The Burgers data are unchanged; its interval moved only because the
+  bootstrap draws changed.
+- `test_shift` and all test splits remain unscored. Nothing is running.
+
 ## 2026-12-31, 07:35: step-doubling indicator scored on dev_shift (DEVELOPMENT data, decides no hypothesis)
 - Hypotheses were committed first (`8235719`). `test_shift` is generated and was checked only for shape and finite values;
   no error of it, or of any existing test split, has been computed.

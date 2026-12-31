@@ -73,6 +73,10 @@
 | navier_stokes | trial_fno_1600 | 0.3294 | 0.88 | 0.08 |
 | navier_stokes | trial_fno_1600_long | 0.3207 | 0.89 | 0.29 |
 | navier_stokes | trial_fno_6400 | 0.3142 | 0.87 | -0.00 |
+| navier_stokes | trial_fno_w32_m12_lr1e-2 | 0.3543 | 0.96 | 0.12 |
+| navier_stokes | trial_fno_w32_m12_lr3e-3 | 0.2929 | 0.85 | 0.22 |
+| navier_stokes | trial_fno_w32_m8_lr1e-2 | 0.2736 | 0.93 | 0.27 |
+| navier_stokes | trial_fno_w32_m8_lr3e-3 | 0.3197 | 0.86 | 0.29 |
 | navier_stokes | trial_unet_1600 | 0.3006 | 0.94 | 0.09 |
 | navier_stokes | trial_unet_1600_long | 0.3190 | 0.89 | 0.10 |
 | navier_stokes | trial_unet_6400 | 0.2955 | 0.94 | 0.05 |
@@ -82,6 +86,7 @@
 | navier_stokes | tune1600_cnn_lr3e-4 | 0.3137 | 0.89 | 0.10 |
 | navier_stokes | tune1600_fno_lr1e-1 | 0.6858 | 1.00 | -0.29 |
 | navier_stokes | tune1600_fno_lr3e-2 | 0.3289 | 0.87 | 0.24 |
+| navier_stokes | tune1600_unet_lr1e-2 | 0.6858 | 1.00 | -0.29 |
 | navier_stokes | tune1600_unet_lr1e-3 | 0.3136 | 0.95 | 0.03 |
 | navier_stokes | tune_cnn_lr1e-2 | 0.3581 | 0.88 | 0.25 |
 | navier_stokes | tune_cnn_lr1e-3 | 0.3434 | 0.83 | 0.31 |
@@ -93,14 +98,16 @@
 | navier_stokes | tune_fno_lr3e-2 | 0.3621 | 0.82 | 0.20 |
 | navier_stokes | tune_fno_lr3e-3 | 0.3823 | 0.79 | 0.00 |
 | navier_stokes | tune_fno_lr3e-4 | 0.3973 | 0.85 | 0.24 |
+| navier_stokes | tune_unet_lr1e-2 | 0.6858 | 1.00 | -0.16 |
 | navier_stokes | tune_unet_lr1e-3 | 0.3226 | 0.90 | 0.05 |
+| navier_stokes | tune_unet_lr3e-2 | 0.6858 | 1.00 | -0.09 |
 | navier_stokes | tune_unet_lr3e-3 | 0.3393 | 0.87 | 0.06 |
 | navier_stokes | tune_unet_lr3e-4 | 0.3736 | 0.91 | 0.06 |
 | navier_stokes | unet | 0.2891 | 0.94 | 0.23 |
 | navier_stokes | unet | 0.2743 | 0.94 | 0.06 |
 
-all: 96 networks, Spearman -0.77 [-0.838, -0.618] (bootstrap over run names); validation r, 10-90 %: 0.42 to 0.92.
+all: 103 networks, Spearman -0.80 [-0.857, -0.680] (bootstrap over run names); validation r, 10-90 %: 0.42 to 0.94.
 
-burgers only: 62 networks, Spearman -0.31 [-0.576, 0.062] (bootstrap over run names); validation r, 10-90 %: 0.40 to 0.51.
+burgers only: 62 networks, Spearman -0.31 [-0.605, 0.029] (bootstrap over run names); validation r, 10-90 %: 0.40 to 0.51.
 
-navier_stokes only: 34 networks, Spearman 0.01 [-0.395, 0.361] (bootstrap over run names); validation r, 10-90 %: 0.83 to 0.95.
+navier_stokes only: 41 networks, Spearman -0.21 [-0.531, 0.129] (bootstrap over run names); validation r, 10-90 %: 0.83 to 1.00.

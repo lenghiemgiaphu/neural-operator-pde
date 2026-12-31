@@ -18,7 +18,7 @@ import yaml
 from nopde.data.dataset import load_split, subsample
 from nopde.data.shift import SHIFT_STREAMS, load_shift
 from nopde.indicator import (error_ratio, relative_defect, relative_residual, roughness,
-                             step_doubling)
+                             shared_error, step_doubling)
 from nopde.losses import relative_l2
 from nopde.models.operator import build_model
 from nopde.solvers.navier_stokes import standard_forcing
@@ -58,6 +58,7 @@ def score(models, u0, target, nu, horizon, *, cfg, batch_size=50) -> dict:
             for key, value in {
                 "error": relative_l2(direct, y), "error_composed": relative_l2(composed, y),
                 "defect": relative_defect(direct, composed), "r": error_ratio(direct, composed, y),
+                "shared": shared_error(direct, composed, y),
                 "residual": relative_residual(model, x, v, delta, pde=cfg["pde"], n=fine,
                                               length=d["length"], forcing=forcing),
             }.items():

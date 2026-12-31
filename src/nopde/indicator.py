@@ -81,6 +81,17 @@ def roughness(u):
     return (energy * m2).flatten(1).sum(1) / energy.flatten(1).sum(1)
 
 
+def shared_error(direct, composed, target):
+    """phi = <composed - target, direct - target> / ||direct - target||^2, shape (B,).
+
+    The part of the direct error that the composed prediction repeats. The defect cannot see
+    it: projecting direct - composed on the direct error gives D >= |1 - phi| e1. Since
+    phi <= r, this is sharper than ``error_bounds``. Needs labels: a diagnosis, not a score.
+    """
+    e1, e2 = (direct - target).flatten(1), (composed - target).flatten(1)
+    return (e1 * e2).sum(dim=1) / e1.square().sum(dim=1)
+
+
 def _ranks(x):
     """Average ranks from 0, so ties do not favour either side."""
     _, inverse, counts = torch.unique(x, return_inverse=True, return_counts=True)

@@ -7,7 +7,8 @@ import torch
 
 from nopde.data.shift import SHIFT_STREAMS, condition_jobs, generate_shift, load_shift
 from nopde.indicator import (auroc, error_bounds, error_ratio, relative_defect, relative_residual,
-                             risk_coverage, roughness, spearman, step_doubling)
+                             risk_coverage, roughness, shared_error, spearman,
+                             step_doubling)
 from nopde.solvers.navier_stokes import velocity
 
 
@@ -56,6 +57,20 @@ def test_bounds_contain_the_error():
     assert (low <= e1 * (1 + 1e-12)).all() and (e1 <= high * (1 + 1e-12)).all()
     assert (torch.maximum(e1, r * e1) >= d / 2).all()
     assert math.isinf(error_bounds(d[:1], 1.0)[1].item())
+
+
+def test_shared_error_bounds_the_direct_error():
+    torch.manual_seed(3)
+    target = torch.randn(200, 16, dtype=torch.float64)
+    common = torch.randn_like(target)
+    direct = target + common + 0.3 * torch.randn_like(target)
+    composed = target + 0.8 * common + 0.3 * torch.randn_like(target)
+    phi = shared_error(direct, composed, target)
+    e1, defect = (direct - target).norm(dim=1), (direct - composed).norm(dim=1)
+    assert (defect >= (1 - phi).abs() * e1 - 1e-12).all()
+    assert (phi <= error_ratio(direct, composed, target) + 1e-12).all()
+    torch.testing.assert_close(shared_error(direct, direct, target), torch.ones(200).double())
+    torch.testing.assert_close(shared_error(direct, target, target), torch.zeros(200).double())
 
 
 def test_auroc_and_spearman():

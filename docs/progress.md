@@ -1,5 +1,15 @@
 # Progress log (newest first)
 
+## 2027-01-01: figures and supporting tables for the paper
+- `scripts/plot_indicator.py` (three figures, `results/figures/`, and `test_shift_rejection.csv`), `scripts/grid_table.py`
+  (`dev_shift_grids.md`) and `scripts/shift_accuracy.py` (`results/convergence/shift_error.md`). No scoring, no training.
+  The README lists the commands in order.
+- Solver error of the shift sets: read the Burgers rows with care. The comparison uses the stored single-precision
+  values, so 0.0e+00 means "below single precision", and three trajectories miss the rare steep ones. With 40 trajectories in
+  double precision (same seed, not a script) the largest difference at nu = 0.02 was 1.2e-5, against 5.8e-9 in the table;
+  `results/convergence/data_error.md` has 4.8e-5 from 32 samples. All are far below the model errors.
+- Next: write the paper in `report/`. Nothing is running.
+
 ## 2027-01-01, 00:15: test_shift scored once, final verdicts
 - Scored once, after the final analysis was committed (`8288ed0`): 111 networks in 69 run names (Burgers 17 min,
   Navier-Stokes 38 min), training grid only, no failed run. The scoring is not repeated.

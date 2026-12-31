@@ -127,11 +127,12 @@ def ratio_table(folder: Path) -> list[str]:
                 continue  # the direct step is outside this run's training horizons
             rho = within_condition(d, "defect").mean(axis=1)
             for s in range(d["seeds"]):
-                error = float(np.median(d["val_error"][s]))
-                if (pde, error) in seen:
+                key = (pde, float(np.median(d["val_error"][s])), float(np.median(d["val_r"][s])),
+                       float(rho[s]))
+                if key in seen:
                     continue  # a tuning run that is identical to a main run
-                seen.add((pde, error))
-                rows.append((pde, path.stem, error, float(np.median(d["val_r"][s])), rho[s]))
+                seen.add(key)
+                rows.append((pde, path.stem, *key[1:]))
     lines = ["## Validation r against usefulness of D, one row per trained network", "",
              "| pde | run | median validation error | validation r | mean within-condition rho |",
              "|---" * 5 + "|"]
@@ -158,6 +159,30 @@ def ratio_table(folder: Path) -> list[str]:
     return lines + [""]
 
 
+def width_table(folder: Path) -> list[str]:
+    """H3: the wider Navier-Stokes FNO against each seed of the main FNO. No ensemble spread:
+    the wider network has one seed."""
+    pde, scores = "navier_stokes", ("defect", "residual", "roughness")
+    lines = ["## Wider Navier-Stokes FNO against the main FNO, one row per network", "",
+             "| run | seed | median validation error | validation r | mean within-condition rho | "
+             + " | ".join(f"AUROC {s}" for s in scores) + " |", "|---" * 8 + "|"]
+    detail = ["", "| run | condition | error | r | rho defect |", "|---" * 5 + "|"]
+    for path in [folder / pde / "fno.npz", *sorted((folder / pde).glob("trial_fno_w32_*.npz"))]:
+        if not path.exists():
+            continue
+        d = load(path, GRID[pde], LAG)
+        bad, rho = bad_labels(d, pde), within_condition(d, "defect")
+        for s in range(d["seeds"]):
+            aurocs = [pooled_auroc(d[k][s : s + 1], bad[s : s + 1]) for k in scores]
+            lines.append(f"| {path.stem} | {s} | {np.median(d['val_error'][s]):.4f} | "
+                         f"{np.median(d['val_r'][s]):.3f} | {rho[s].mean():.3f} | "
+                         + " | ".join(f"{a:.3f}" for a in aurocs) + " |")
+            detail += [f"| {path.stem} seed {s} | {c} | {np.median(d['error'][s, j]):.4f} | "
+                       f"{np.median(d['r'][s, j]):.2f} | {rho[s, j]:.2f} |"
+                       for j, c in enumerate(d["conditions"])]
+    return lines + detail + [""]
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--split", default="dev_shift")
@@ -170,6 +195,7 @@ def main() -> None:
             lines += main_tables(folder, pde)
     (out / f"{args.split}_main.md").write_text("\n".join(lines), encoding="utf-8")
     (out / f"{args.split}_ratio.md").write_text("\n".join(ratio_table(folder)), encoding="utf-8")
+    (out / f"{args.split}_width.md").write_text("\n".join(width_table(folder)), encoding="utf-8")
     print("\n".join(lines))
 
 

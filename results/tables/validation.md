@@ -38,6 +38,10 @@
 | navier_stokes | trial_fno_1600_long | 148465 | 1 | 1.4462e-01 | nan |
 | navier_stokes | trial_fno_6400 | 148465 | 1 | 1.3396e-01 | nan |
 | navier_stokes | trial_fno_6400_long | 148465 | 1 | 1.2334e-01 | nan |
+| navier_stokes | trial_fno_w32_m12_lr1e-2 | 2365825 | 1 | 1.1493e-01 | nan |
+| navier_stokes | trial_fno_w32_m12_lr3e-3 | 2365825 | 1 | 1.0968e-01 | nan |
+| navier_stokes | trial_fno_w32_m8_lr1e-2 | 1055105 | 1 | 1.2112e-01 | nan |
+| navier_stokes | trial_fno_w32_m8_lr3e-3 | 1055105 | 1 | 1.1880e-01 | nan |
 | navier_stokes | trial_unet_1600 | 154468 | 1 | 1.2899e-01 | nan |
 | navier_stokes | trial_unet_1600_long | 154468 | 1 | 1.3307e-01 | nan |
 | navier_stokes | trial_unet_6400 | 154468 | 1 | 1.2391e-01 | nan |

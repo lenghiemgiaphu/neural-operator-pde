@@ -37,6 +37,10 @@ navier_stokes,trial_fno_1600,148465,1,0.14033733308315277,nan
 navier_stokes,trial_fno_1600_long,148465,1,0.14461715519428253,nan
 navier_stokes,trial_fno_6400,148465,1,0.13395775854587555,nan
 navier_stokes,trial_fno_6400_long,148465,1,0.12333836406469345,nan
+navier_stokes,trial_fno_w32_m12_lr1e-2,2365825,1,0.1149272546172142,nan
+navier_stokes,trial_fno_w32_m12_lr3e-3,2365825,1,0.10967507213354111,nan
+navier_stokes,trial_fno_w32_m8_lr1e-2,1055105,1,0.12111842632293701,nan
+navier_stokes,trial_fno_w32_m8_lr3e-3,1055105,1,0.11879822611808777,nan
 navier_stokes,trial_unet_1600,154468,1,0.12898683547973633,nan
 navier_stokes,trial_unet_1600_long,154468,1,0.13306695222854614,nan
 navier_stokes,trial_unet_6400,154468,1,0.12390907853841782,nan

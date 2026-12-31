@@ -88,7 +88,8 @@ The Cauchy--Schwarz inequality gives $\langle e_b,e_a\rangle\le r\norm{e_a}^2$. 
 projecting on $e_a$ gives $D\ge|\langle e_a-e_b,e_a\rangle|/\norm{e_a}=|1-\varphi|\norm{e_a}$, and the
 triangle inequality gives the upper bound.
 \end{proof}
-Two consequences follow. A large $D$ proves an error, because $\norm{e_a}\ge D/(1+r)$. A small $D$
+Two consequences follow. A large $D$ proves an error: by the triangle inequality at
+least one of the two predictions has an error of at least $D/2$. A small $D$
 proves little: if $\varphi$ is close to one, the lower bound vanishes and $D$ may be small while the
 error is large. For a consistent solver of order $p$ and a small step, $e_b\approx2^{-p}e_a$ and
 $\varphi\approx2^{-p}$; a network has no such order. Computing $\varphi$ requires the true solution, so it
@@ -166,7 +167,8 @@ resampled, and for correlations over networks the training configurations.
 \paragraph{Order of decisions.}
 The analysis was developed on one shift set. A second set, drawn from separate random streams under
 the same conditions, was scored once after all claims and thresholds had been written down. The claims
-are listed in Table~\ref{tab:claims}. H1 to H4 were fixed before any shift set was scored; F2 to F4
+are listed in Table~\ref{tab:claims}. H1 to H4 were suggested by a pilot on
+separate scratch data and fixed before any shift set was scored; F2 to F4
 were formulated after seeing the development set, and their evidence is the second set only.
 
 \begin{table}[ht]\centering

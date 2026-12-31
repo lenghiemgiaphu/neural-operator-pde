@@ -43,8 +43,9 @@ of length $2s$ with two steps of length $s$ to control their local error \cite{h
 network that takes the time increment as an input allows the same comparison. This is not a new
 idea. The composition error of learned simulators has been used as a diagnostic
 \cite{shikhman2026semigroup,shikhman2026pdecheck}, to choose the step size \cite{luo2026recovering},
-in training \cite{nadeem2026semigroup}, and to send difficult inputs to a reference solver, where it
-was reported to match a three-member ensemble \cite{lakshmanan2026hybrid}.
+in training \cite{nadeem2026semigroup}, and to send difficult inputs to a reference solver, where its
+mean AUROC was reported to be above that of a three-member ensemble \cite{lakshmanan2026hybrid}. Scores
+based on the defect of the equation have been compared for the same purpose \cite{chen2026fields}.
 
 For a classical solver the two short steps are more accurate than the long one by a known factor.
 For a network nothing guarantees this: both predictions come from the same weights and may be wrong
@@ -60,6 +61,11 @@ network at all;
 \item a separation of two questions that a pooled AUROC mixes: does $D$ tell shifted conditions
 apart, and does it rank the errors within one condition?
 \end{enumerate}
+That a pooled AUROC also counts pairs from different groups is known in general
+\cite{movahhedrad2026auroc}, and \cite{lakshmanan2026hybrid} reports the AUROC separately for each data
+split. We measure how much the distinction matters for this indicator and relate it to the shared error.
+The input spectrum is also known to carry information about the error \cite{dong2026spectral}; the
+roughness of the input is one of our baselines.
 We do not claim that step doubling is new, nor that the networks used here are faster than a
 classical solver; weak baselines are a known problem in this field \cite{mcgreivy2024weak}.
 
@@ -88,6 +94,8 @@ The Cauchy--Schwarz inequality gives $\langle e_b,e_a\rangle\le r\norm{e_a}^2$. 
 projecting on $e_a$ gives $D\ge|\langle e_a-e_b,e_a\rangle|/\norm{e_a}=|1-\varphi|\norm{e_a}$, and the
 triangle inequality gives the upper bound.
 \end{proof}
+An upper bound of this kind, for operators with a Lipschitz constant, is given in
+\cite{lakshmanan2026hybrid}; the lower bound is the part that matters for a missed error.
 Two consequences follow. A large $D$ proves an error: by the triangle inequality at
 least one of the two predictions has an error of at least $D/2$. A small $D$
 proves little: if $\varphi$ is close to one, the lower bound vanishes and $D$ may be small while the

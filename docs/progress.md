@@ -1,5 +1,37 @@
 # Progress log (newest first)
 
+## 2026-12-31, 07:35: step-doubling indicator scored on dev_shift (DEVELOPMENT data, decides no hypothesis)
+- Hypotheses were committed first (`8235719`). `test_shift` is generated and was checked only for shape and finite values;
+  no error of it, or of any existing test split, has been computed.
+- 107 networks scored on their training grid, none skipped. Full tables: `results/indicator/dev_shift_main.md`,
+  `results/indicator/dev_shift_ratio.md` (`scripts/score_indicator.py`, `scripts/indicator_tables.py`).
+
+  | pde | model | bad fraction | AUROC D | AUROC spread | AUROC roughness | D - spread, 95 % | rejection gain, 95 % |
+  |---|---|---|---|---|---|---|---|
+  | Burgers | FNO | 0.57 | 0.997 | 0.996 | 0.819 | [0.000, 0.003] | 0.95 [0.918, 0.978] |
+  | Burgers | U-Net | 0.54 | 0.994 | 0.995 | 0.826 | [-0.003, 0.002] | 0.94 [0.924, 0.961] |
+  | Burgers | CNN | 0.56 | 0.999 | 0.998 | 0.795 | [0.000, 0.002] | 0.98 [0.977, 0.989] |
+  | NS | FNO | 0.42 | 0.922 | 0.955 | 0.953 | [-0.065, 0.002] | 0.88 [0.729, 0.991] |
+  | NS | U-Net | 0.31 | 0.928 | 0.933 | 0.959 | [-0.028, 0.017] | 0.99 [0.970, 1.000] |
+  | NS | CNN | 0.32 | 0.963 | 0.956 | 0.927 | [-0.000, 0.015] | 0.99 [0.977, 0.997] |
+
+- H1 and H4 (Burgers): the criteria are met on dev_shift. More than half of the samples are "bad" and the pooled AUROC mostly
+  separates conditions. Inside a condition D is weaker where r is high: rho 0.62, 0.50, 0.44 at nu = 0.02 (FNO, U-Net, CNN)
+  and 0.41, 0.48 at k24 (FNO, U-Net).
+- H2: Spearman of validation r and within-condition rho is -0.77 [-0.838, -0.618] over both PDEs, but -0.31 [-0.576, 0.062]
+  inside Burgers and 0.01 [-0.395, 0.361] inside Navier-Stokes. By the rule fixed beforehand this is not support: the joint
+  value compares two clusters, and inside Burgers r barely varies (0.40 to 0.51, 10-90 %).
+- Navier-Stokes: r is near 1 and D hardly ranks errors inside a condition (validation r 0.88-0.90 and mean rho 0.08, 0.40,
+  0.19 for the three FNO seeds). Input roughness has a higher AUROC than D for the FNO and the U-Net, not for the CNN.
+- The ratio table drops networks whose validation error equals an earlier one. That removes 5 repeated runs, but also merges
+  4 Navier-Stokes networks that never learned (error 0.6858) into one row. `fno_maxlag5` is left out by design.
+- Bug found while generating: the solver blew up for one nu = 5e-4 trajectory (RK4 stability on the 256 grid). The three
+  256-grid conditions now use dt = 0.005, committed before any scoring (`9b87be1`).
+- Running: `configs/trial_ns_width.yaml`, 4 runs, started 07:10 with `scripts/run_on_ac.py --workers 4 --poll 30
+  --min-free-gb 8`, outside the desktop app's process tree; log `runs/log_trial_ns_width.txt`. After 3 epochs: about 7 min
+  per epoch with 12 modes, 3 to 4.5 min with 8 modes. Estimated end: 8 modes 11:30-13:00, 12 modes 15:00-17:00.
+- Next: pick the wider FNO on validation, then apply H3 and the stop rule in `decisions.md`.
+
 ## 2026-12-31, 05:50: main Navier-Stokes sweep finished (9 of 9)
 - `configs/sweep_ns.yaml`: 6400 trajectories, 32000 steps, training grid 32. Best validation relative L2, mean of lags
   1, 5, 10; mean and sample standard deviation over seeds 0, 1, 2; persistence 0.372. Test splits unscored.

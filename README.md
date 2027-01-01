@@ -1,70 +1,92 @@
-# nopde: Fourier Neural Operators for periodic PDEs
+# neural-operator-pde
 
-**Status: code audited (`docs/audit.md`). No reportable results yet.**
+Can a neural operator tell you when its own prediction is wrong? This project trains Fourier Neural Operators (FNO), U-Nets and CNNs from scratch on two PDEs and tests **step doubling**: compare one step of length 2s with two steps of length s, and use the gap *D* as an error signal that needs no reference solution.
 
-Learns the solution operator `u(t), nu, delta -> u(t + delta)` for viscous Burgers (1D) and
-incompressible Navier-Stokes in vorticity form (2D), and studies how accuracy transfers across
-resolution, viscosity and prediction horizon.
+## Project structure
+
+```text
+├── configs/      # YAML configs for models, tuning, sweeps, and shifted test sets
+├── docs/         # Audit, decisions, progress log, and a tutorial in Vietnamese
+├── report/       # LaTeX source for the technical paper
+├── results/      # Solver checks, validation and indicator tables, and figures
+├── scripts/      # CLI scripts for data, training, scoring, tables, and figures
+├── src/nopde/    # Core solvers, data, models, losses, training, and indicator code
+└── tests/        # Unit tests for solvers, models, losses, indicator, and pipeline
+```
+
+## What's inside
+
+| Component | File |
+|---|---|
+| Pseudo-spectral solvers (2/3 dealiasing, integrating-factor RK4) | `src/nopde/solvers/` |
+| Spectral convolution in 1D and 2D, written from scratch | `src/nopde/models/spectral_conv.py` |
+| FNO backbone | `src/nopde/models/fno.py` |
+| Periodic CNN and U-Net baselines | `src/nopde/models/baselines.py` |
+| Shared wrapper: `u + Δ·N(u, log ν, Δ)` and parameter matching | `src/nopde/models/operator.py` |
+| Relative L2 loss and PDE-residual (physics) loss | `src/nopde/losses.py` |
+| Training loop (resumable, validation-based checkpoints) | `src/nopde/train.py` |
+| Step doubling, shared error, AUROC, rank correlation | `src/nopde/indicator.py` |
+
+## Experiments
+
+Burgers (1D) trains on a 64-point grid with 1,000 trajectories. Navier–Stokes (2D, vorticity form) trains on a 32×32 grid with 6,400 trajectories. All data come from the solvers in `src/nopde/solvers/`.
+
+| Config | Equation | Model | Parameters |
+|---|---|---|---|
+| `burgers_fno` | Burgers | FNO | 137,601 |
+| `burgers_unet` | Burgers | U-Net | 143,236 |
+| `burgers_cnn` | Burgers | dilated CNN | 135,315 |
+| `burgers_fno_physics` | Burgers | FNO + physics loss | 137,601 |
+| `ns_fno` | Navier–Stokes | FNO | 148,465 |
+| `ns_unet` | Navier–Stokes | U-Net | 154,468 |
+| `ns_cnn` | Navier–Stokes | dilated CNN | 146,152 |
+
+Each learning rate was chosen on validation data with the same number of trials per architecture. The `sweep_*.yaml` files hold the settings of the final runs, including the 6,400 Navier–Stokes trajectories. `shift_burgers.yaml` and `shift_ns.yaml` define the 27 test conditions, which change the viscosity and the initial spectrum.
 
 ## Quick start
 
 ```bash
-pip install -e ".[dev]"
-python -m pytest -q
-python scripts/convergence_study.py    # solver accuracy, results/convergence/
-python scripts/generate_data.py --config configs/burgers_fno.yaml
-python scripts/train.py --config configs/burgers_fno.yaml --seed 0
-python scripts/make_tables.py            # validation table: choose models here
-# only after model selection:
-python scripts/train.py --config configs/burgers_fno.yaml --seed 0 --test
-python scripts/make_tables.py            # adds the test table
+pip install -e ".[dev,plot]"
+python -m pytest -q                             # unit tests (CPU, ~50 s)
+
+# smoke test on a tiny Burgers dataset
+python scripts/generate_data.py --config configs/smoke.yaml
+python scripts/train.py --config configs/smoke.yaml --seed 0
+
+# main training runs (CPU, several days; safe to restart)
+python scripts/run_sweep.py --sweep configs/sweep_burgers.yaml --workers 6
+python scripts/run_sweep.py --sweep configs/sweep_ns.yaml --workers 6
 ```
 
-For a fast check use `configs/smoke.yaml`.
+Local runs write to `runs/` (`metrics.json`, `config.yaml` and checkpoints per seed). The commands for scoring, tables and figures are in [`docs/reproduce.md`](docs/reproduce.md). The tables and figures behind the numbers below are saved in [`results/`](results/).
 
-## Step-doubling indicator: tables and figures of the paper
+## Results
 
-Needs the trained runs in `runs/` and the plot extra (`pip install -e ".[dev,plot]"`). The analysis is fixed in
-`docs/decisions.md`. `test_shift` is scored once, after the analysis is fixed; `--final` confirms that.
+These results come from one laptop CPU (Intel i5-1334U, no GPU): 111 trained networks, about 290 hours of training time summed over runs, several of them in parallel. Every row uses seeds 0, 1 and 2. Validation error is the mean ± std of the relative L2 error over steps of 1 to 10 snapshots. The other columns come from the final test set, which was scored once after all claims were fixed, for a step of 10 snapshots.
 
-```bash
-# shift sets
-python scripts/generate_shift.py --shift configs/shift_burgers.yaml --split dev_shift --workers 6
-python scripts/generate_shift.py --shift configs/shift_burgers.yaml --split test_shift --workers 6
-python scripts/generate_shift.py --shift configs/shift_ns.yaml --split dev_shift --workers 6
-python scripts/generate_shift.py --shift configs/shift_ns.yaml --split test_shift --workers 6
-python scripts/shift_accuracy.py --workers 6                 # solver error, results/convergence/shift_error.md
-# scores of all finished runs on the training grid, runs/indicator/
-python scripts/score_indicator.py --shift configs/shift_burgers.yaml --split dev_shift
-python scripts/score_indicator.py --shift configs/shift_ns.yaml --split dev_shift
-# the three main models again, with two more grids
-python scripts/score_indicator.py --shift configs/shift_burgers.yaml --split dev_shift --names fno unet cnn --grids 64 128 256
-python scripts/score_indicator.py --shift configs/shift_ns.yaml --split dev_shift --names fno unet cnn --grids 32 64 128
-python scripts/score_indicator.py --shift configs/shift_burgers.yaml --split test_shift --final
-python scripts/score_indicator.py --shift configs/shift_ns.yaml --split test_shift --final
-# tables, results/indicator/; run both for dev_shift as well
-python scripts/indicator_tables.py --split test_shift
-python scripts/failure_tables.py --split test_shift
-python scripts/verdicts.py --split test_shift
-python scripts/grid_table.py                                 # dev_shift only
-# figures, results/figures/
-python scripts/plot_indicator.py --split test_shift
-# numbers that only the text of report/main.tex quotes
-python scripts/paper_numbers.py
-```
+| Equation | Model | Val error ↓ | AUROC of *D* ↑ | AUROC ensemble ↑ | AUROC roughness ↑ | ρ of *D* ↑ |
+|---|---|---|---|---|---|---|
+| Burgers | FNO | 0.00171 ± 0.00005 | 0.998 | 0.996 | 0.843 | 0.83 |
+| Burgers | U-Net | 0.00196 ± 0.00002 | 0.994 | 0.995 | 0.840 | 0.76 |
+| Burgers | CNN | **0.00114 ± 0.00005** | **0.999** | 0.997 | 0.819 | 0.78 |
+| Navier–Stokes | FNO | 0.124 ± 0.002 | 0.921 | 0.950 | 0.952 | 0.07 |
+| Navier–Stokes | U-Net | **0.114 ± 0.002** | 0.924 | 0.924 | 0.963 | −0.04 |
+| Navier–Stokes | CNN | 0.116 ± 0.001 | **0.959** | 0.948 | 0.941 | 0.29 |
 
-## Paper
+AUROC: how well a score separates bad predictions over all conditions. Ensemble: spread of the three seeds. Roughness: a score of the input alone, with no network. ρ: rank correlation of *D* and the true error inside one condition, averaged over the conditions that keep the training spectrum.
 
-`report/main.tex` is a two-column draft (`article` class, five pages). The `report/` folder compiles by
-itself. It holds copies of the figures, so after running `plot_indicator.py` copy them again:
+Main findings:
 
-```bash
-cp results/figures/test_shift_*.pdf report/figures/
-```
+- **On Burgers, step doubling works as well as an ensemble.** AUROC is at least 0.994 for all three models, with one trained network instead of three. Rejecting the 20% of samples with the largest *D* gives 95–99% of the best possible error reduction.
+- **On Navier–Stokes, a high AUROC hides a failure.** AUROC is still 0.92–0.96, but inside the conditions where only the viscosity changes, *D* hardly ranks the errors (ρ from −0.04 to 0.29). Input roughness, which needs no network, reaches 0.94–0.96.
+- **The failures go with the shared error.** This is the part of the long step's error that the two short steps repeat, so *D* cannot see it. Its rank correlation with ρ over conditions is −0.94 for Burgers and −0.75 for Navier–Stokes. This is an association, not proof of a cause.
+- **The FNO keeps its accuracy on finer grids.** On the development set its error hardly changes on grids 2× and 4× finer. On the training distribution, the U-Net and CNN errors grow about 100× on Burgers and 2× on Navier–Stokes.
+- **The physics loss helps, but it is expensive.** With weight 1.0 it lowers the Burgers validation error of the FNO by 22% (0.00171 to 0.00133) at almost 5× the training time. A wider FNO without it reaches 0.00134 in less time.
 
-## Method summary
+Two of the seven claims fixed in advance were not met: validation data did not tell which networks have a useful *D*, and a wider FNO did not clearly fix Navier–Stokes.
 
-- Data: pseudo-spectral solver, 2/3 dealiasing, integrating-factor RK4.
-- Model: own FNO implementation; periodic CNN and U-Net baselines sharing one wrapper.
-- Optional physics loss: PDE residual with the time derivative taken by forward-mode autodiff.
-- Metrics: relative L2 per horizon, start time and resolution, with a persistence floor.
+Limitations: two periodic problems, small networks and three seeds; the Navier–Stokes networks are far less accurate than a spectral solver on the same grid; the final test set has new trajectories but the same kinds of shift as the development set. Details are in [`report/main.tex`](report/main.tex).
+
+## Credits
+
+I chose the topic, the main contribution and the focus of the paper. An AI assistant wrote most of the code, the unit tests (`tests/`) and the documentation, ran the experiments, and helped draft the paper.

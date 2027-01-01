@@ -348,8 +348,8 @@ development set, so the findings may not hold for other shifts or networks.
  
 \section{Conclusion}
 Step doubling finds bad predictions on Burgers as well as an ensemble does, with a third of the training. On
-Navier--Stokes it mostly recognises rough inputs and hardly ranks the errors when only the viscosity changes,
-because $D$ cannot see an error that the long step and the two short steps share. A high pooled AUROC is
+Navier--Stokes it mostly recognises rough inputs and hardly ranks the errors when only the viscosity changes.
+This goes with a large shared error, which $D$ cannot see. A high pooled AUROC is
 therefore not enough to trust the indicator on a new problem.
  
 \section{Use of AI Tools}

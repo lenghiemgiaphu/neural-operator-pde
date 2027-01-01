@@ -1,5 +1,13 @@
 # Progress log (newest first)
 
+## 2027-01-01, 15:20: paper shortened to five pages
+- The author chose the `article` class in two columns and filled in name, school and date; that ran to six pages. The text was
+  shortened to five pages, compiled elsewhere with placeholder figures of the same size, not on this machine.
+- Results are unchanged. Only the two trajectory counts of the longer solver check left the text (32 and 4 per viscosity,
+  `results/convergence/data_error.md`).
+- Open: the repository link still reads `your-repo-name`, the statement on AI tools, and the references in
+  `report/references_to_verify.md`.
+
 ## 2027-01-01, 15:00: paper in two columns
 - `report/main.tex` now uses IEEEtran (conference, two columns) and has a short conclusion and keywords; numbers and claims
   are unchanged. About five pages, measured elsewhere with placeholder figures of the same size; not compiled on this machine.

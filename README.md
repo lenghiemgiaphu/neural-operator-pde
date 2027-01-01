@@ -55,7 +55,7 @@ python scripts/paper_numbers.py
 
 ## Paper
 
-`report/main.tex` is a two-column draft (IEEEtran, conference style, about five pages). The `report/` folder compiles by
+`report/main.tex` is a two-column draft (`article` class, five pages). The `report/` folder compiles by
 itself. It holds copies of the figures, so after running `plot_indicator.py` copy them again:
 
 ```bash

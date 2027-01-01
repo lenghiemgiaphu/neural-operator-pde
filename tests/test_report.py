@@ -6,9 +6,8 @@ REPORT = Path(__file__).resolve().parents[1] / "report"
 TEX = (REPORT / "main.tex").read_text(encoding="utf-8")
 
 
-def test_no_pending_text_except_the_authors():
-    left = [line for line in TEX.splitlines() if r"\pending{" in line]
-    assert all(line.startswith(r"\author{") for line in left), left
+def test_no_pending_text():
+    assert r"\pending" not in TEX
 
 
 def test_every_citation_reference_and_figure_exists():

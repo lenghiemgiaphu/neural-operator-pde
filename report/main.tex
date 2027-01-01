@@ -1,15 +1,15 @@
-\documentclass[11pt]{article}
-\usepackage{amsmath,amsthm,booktabs,graphicx,hyperref,xcolor}
-\usepackage[margin=2.5cm]{geometry}
+\documentclass[conference]{IEEEtran}
+\usepackage{cite,amsmath,amssymb,amsthm,booktabs,graphicx,xcolor}
+\usepackage[hidelinks]{hyperref}
 \newtheorem{proposition}{Proposition}
 \newcommand{\pending}[1]{\textcolor{red}{[#1]}} % must not remain in the submitted version
 \newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\topic}[1]{\textit{#1.}}
 % Shows a box instead of a missing figure, so the text compiles without results/figures.
-\newcommand{\figurefile}[1]{\IfFileExists{../results/figures/#1.pdf}{\includegraphics[width=\linewidth]{#1}}%
-{\IfFileExists{figures/#1.pdf}{\includegraphics[width=\linewidth]{#1}}{\fbox{\texttt{\detokenize{#1}.pdf} missing}}}}
+\newcommand{\figurefile}[1]{\IfFileExists{../results/figures/#1.pdf}{\includegraphics[width=0.8\linewidth]{#1}}%
+{\IfFileExists{figures/#1.pdf}{\includegraphics[width=0.8\linewidth]{#1}}{\fbox{\texttt{\detokenize{#1}.pdf} missing}}}}
 \title{When Does Step Doubling Fail as an Error Indicator\\ for Neural Operators?}
-\author{\pending{authors and affiliations}}
-\date{}
+\author{\IEEEauthorblockN{\pending{authors}} \IEEEauthorblockA{\pending{affiliation, city, country, e-mail}}}
 \graphicspath{{../results/figures/}{figures/}}
 \begin{document}
 \maketitle
@@ -30,14 +30,17 @@ the error ratio of the two predictions on validation data did not identify the n
 the indicator is useful. We recommend reporting the ranking within conditions and an input-only
 baseline next to a pooled AUROC.
 \end{abstract}
-
+\begin{IEEEkeywords}
+neural operators, error estimation, step doubling, distribution shift, partial differential equations
+\end{IEEEkeywords}
+ 
 \section{Introduction}
 Neural operators learn the solution map of a partial differential equation from data
 \cite{li2021fno,kovachki2023no}. Once trained they are evaluated on inputs whose true solution is
 unknown, so a user needs a sign that a prediction is wrong. Ensembles give one
 \cite{lakshminarayanan2017ensembles,mouli2024uq}, at the price of training several networks. The
 residual of the equation gives another \cite{roy2025anchor}, but requires the equation.
-
+ 
 Numerical analysis has a cheaper tool. Solvers of ordinary differential equations compare one step
 of length $2s$ with two steps of length $s$ to control their local error \cite{hairer1993ode}. A
 network that takes the time increment as an input allows the same comparison. This is not a new
@@ -46,7 +49,7 @@ idea. The composition error of learned simulators has been used as a diagnostic
 in training \cite{nadeem2026semigroup}, and to send difficult inputs to a reference solver, where its
 mean AUROC was reported to be above that of a three-member ensemble \cite{lakshmanan2026hybrid}. Scores
 based on the defect of the equation have been compared for the same purpose \cite{chen2026fields}.
-
+ 
 For a classical solver the two short steps are more accurate than the long one by a known factor.
 For a network nothing guarantees this: both predictions come from the same weights and may be wrong
 in the same way. The published correlations between composition error and true error indeed range
@@ -68,12 +71,12 @@ The input spectrum is also known to carry information about the error \cite{dong
 roughness of the input is one of our baselines.
 We do not claim that step doubling is new, nor that the networks used here are faster than a
 classical solver; weak baselines are a known problem in this field \cite{mcgreivy2024weak}.
-
-\section{Step doubling and the shared error}\label{sec:indicator}
+ 
+\section{Step Doubling and the Shared Error}\label{sec:indicator}
 Let $G(u,\nu,\Delta)$ be a trained operator that approximates the solution at time $t+\Delta$ from
 the state $u$ at time $t$ and the viscosity $\nu$. Write
 \[
- a = G(u,\nu,2s),\qquad b = G(G(u,\nu,s),\nu,s),\qquad D=\norm{a-b}
+ a = G(u,\nu,2s),\quad b = G(G(u,\nu,s),\nu,s),\quad D=\norm{a-b}
 \]
 for the direct prediction, the composed prediction and the defect. With the true state $u^*$, let
 $e_a=a-u^*$ and $e_b=b-u^*$, and assume $e_a\neq0$. Define
@@ -102,16 +105,17 @@ proves little: if $\varphi$ is close to one, the lower bound vanishes and $D$ ma
 error is large. For a consistent solver of order $p$ and a small step, $e_b\approx2^{-p}e_a$ and
 $\varphi\approx2^{-p}$; a network has no such order. Computing $\varphi$ requires the true solution, so it
 explains a failure and does not predict one.
-
-\section{Equations, data and models}
-\paragraph{Equations.} Both problems are $2\pi$-periodic. The Burgers equation is
+ 
+\section{Equations, Data and Models}
+ 
+\topic{Equations} Both problems are $2\pi$-periodic. The Burgers equation is
 $u_t+(u^2/2)_x=\nu u_{xx}$. The Navier--Stokes equations are solved for the vorticity $w$,
 \[
  w_t+\mathbf{v}\cdot\nabla w=\nu\Delta w+0.1\bigl(\sin(x+y)+\cos(x+y)\bigr),
 \]
 where $\mathbf{v}$ is the divergence-free velocity with vorticity $w$.
-
-\paragraph{Reference solutions.} We use a Fourier pseudo-spectral method with the 2/3 dealiasing
+ 
+\topic{Reference solutions} We use a Fourier pseudo-spectral method with the 2/3 dealiasing
 rule and an integrating-factor fourth-order Runge--Kutta scheme; \cite{kassam2005etd} compares such
 schemes. Burgers uses 1024 points and a step of $10^{-3}$. Navier--Stokes uses $128^2$ points and a
 step of $0.01$, or $256^2$ points and $0.005$ for $\nu\le10^{-3}$.
@@ -120,14 +124,14 @@ difference was $1.2\times10^{-5}$ for Burgers (40 trajectories per condition) an
 Navier--Stokes (8 per condition). A separate check of grid and step over a horizon twice as long gave at most
 $4.8\times10^{-5}$ (32 trajectories per viscosity) and $9.3\times10^{-4}$ (4 per viscosity). Rare trajectories may be
 worse, but these differences are well below the typical errors of the networks.
-
-\paragraph{Training data.} Initial states are Gaussian random fields with modes $|m|\le m_{\max}$ and
+ 
+\topic{Training data} Initial states are Gaussian random fields with modes $|m|\le m_{\max}$ and
 standard deviations proportional to $|m|^{-\alpha}$, scaled to unit expected root mean square.
 Table~\ref{tab:data} lists the training distributions. A training pair consists of two saved states
 of one trajectory, 1 to 10 snapshots apart, starting at any saved time.
-
-\begin{table}[ht]\centering
-\caption{Training data and training grid.}\label{tab:data}
+ 
+\begin{table}[t]\centering
+\caption{Training data and training grid}\label{tab:data}
 \begin{tabular}{lcc}\toprule
  & Burgers & Navier--Stokes\\\midrule
 Viscosity (log-uniform) & 0.05 to 0.2 & 0.005 to 0.02\\
@@ -137,8 +141,8 @@ Time between snapshots & 0.1 & 0.25\\
 Training grid & 64 & $32^2$\\\bottomrule
 \end{tabular}
 \end{table}
-
-\paragraph{Networks.} All networks have the form
+ 
+\topic{Networks} All networks have the form
 $G(u,\nu,\Delta)=u+\Delta\,N(u,\log\nu,\Delta)$, where $\log\nu$ is rescaled and $\nu$ and $\Delta$ enter as
 constant channels. The backbone $N$ is an FNO \cite{li2021fno}, a U-Net \cite{ronneberger2015unet} or
 a residual CNN with dilated convolutions, the last two with periodic padding. Widths are chosen so that the
@@ -147,21 +151,29 @@ $1.5\times10^5$ for Navier--Stokes). The learning rate of each architecture was 
 data with the same number of trials. Each network was trained with three seeds, which change the
 initialisation and the order of the batches but not the data. The networks are trained on single
 steps; no composition term is used.
-
-\section{Experimental protocol}
-\paragraph{Shift conditions.} There are 14 conditions for Burgers, with 100 trajectories each, and 13 for
+ 
+\section{Experimental Protocol}
+ 
+\topic{Shift conditions} There are 14 conditions for Burgers, with 100 trajectories each, and 13 for
 Navier--Stokes, with 40 each; one condition of each equation is the training distribution. They change the viscosity (Burgers 0.02 to 0.5, Navier--Stokes
 $5\times10^{-4}$ to $5\times10^{-2}$), the highest initial mode (4 to 24 and 3 to 14) and the
 spectral slope $\alpha$ (0.5 to 2), alone or together. Predictions start at $t=0$. The main horizon is
 one step of 10 snapshots against two steps of 5.
-
-\paragraph{Scores.} The indicator is $D/\norm{b}$. It is compared with (i) the spread of the three
+ 
+\topic{Scores} The indicator is $D/\norm{b}$. It is compared with (i) the spread of the three
 seeds of the same architecture, (ii) the PDE residual of the direct prediction, relative to the size
 of the right-hand side at the input, (iii) the roughness of the input, defined as its
 energy-weighted mean squared mode number, and (iv) the distance of $\log\nu$ from the training range.
 Scores (iii) and (iv) do not use a network. The error is the relative $L^2$ error of the direct step.
-
-\paragraph{Measures.}
+ 
+\begin{figure*}[t]\centering
+\figurefile{test_shift_scatter}
+\caption{Defect and true error of the direct step, first FNO seed, one point per trajectory. In the
+Navier--Stokes panel the points with the training spectrum form a cloud with only a weak trend (rank correlation 0.33).}
+\label{fig:scatter}
+\end{figure*}
+ 
+\topic{Measures}
 A prediction is called bad if its error exceeds a multiple of the median validation error of the
 same network at the same horizon: 10 for Burgers and 2 for Navier--Stokes, whose validation error is
 already about 0.3. The \emph{pooled AUROC} measures how well a score separates bad predictions over
@@ -171,17 +183,17 @@ predictions with the largest scores and report the mean error of the rest, as in
 prediction \cite{geifman2017selective}. Intervals are 95\,\% bootstrap intervals over trajectories
 and seeds; with three seeds the second part is crude. For correlations over conditions the conditions are
 resampled, and for correlations over networks the training configurations.
-
-\paragraph{Order of decisions.}
+ 
+\topic{Order of decisions}
 The analysis was developed on one shift set. A second set, drawn from separate random streams under
 the same conditions, was scored once after all claims and thresholds had been written down. The claims
 are listed in Table~\ref{tab:claims}. H1 to H4 were suggested by a pilot on
 separate scratch data and fixed before any shift set was scored; F2 to F4
 were formulated after seeing the development set, and their evidence is the second set only.
-
-\begin{table}[ht]\centering
-\caption{Claims fixed in advance and their outcome on the final test set.}\label{tab:claims}
-\begin{tabular}{lp{10.6cm}l}\toprule
+ 
+\begin{table}[t]\centering
+\caption{Claims fixed in advance and their outcome}\label{tab:claims}
+\footnotesize\begin{tabular}{@{}lp{5.9cm}l@{}}\toprule
  & Claim & Outcome\\\midrule
 H1 & Burgers: pooled AUROC of $D$ is at least 0.95 for each architecture, and the interval of its difference to the ensemble stays above $-0.02$ & met\\
 H2 & Over all trained networks, a larger validation $r$ goes with a smaller $\rho$ of $D$ (interval of the rank correlation below 0), also within Burgers alone & not met\\
@@ -193,53 +205,60 @@ F4 & Shared error and $\rho$ of $D$ are negatively rank-correlated over conditio
 \bottomrule
 \end{tabular}
 \end{table}
-
+ 
 \section{Results}
 % Only tables and figures generated by scripts.
 All numbers in this section come from the final test set unless stated otherwise.
 Table~\ref{tab:claims} gives the outcome of each claim and Table~\ref{tab:auroc} the main scores.
-
-\begin{table}[ht]\centering\small
-\caption{Final test set, main horizon, training grid. AUROC over all conditions, mean of three seeds. The
-last column is the within-condition rank correlation $\rho$ of $D$ and the error, averaged over the
-conditions that keep the training spectrum, with its 95\,\% interval.}\label{tab:auroc}
-\begin{tabular}{llcccccc}\toprule
- & & & \multicolumn{4}{c}{AUROC} & $\rho$ of $D$,\\\cmidrule(lr){4-7}
- & Model & Bad & $D$ & Ensemble & Residual & Roughness & viscosity shifts\\\midrule
-Burgers & FNO & 57\,\% & 0.998 & 0.996 & 0.825 & 0.843 & 0.83 [0.79, 0.87]\\
- & U-Net & 55\,\% & 0.994 & 0.995 & 0.829 & 0.840 & 0.76 [0.71, 0.79]\\
- & CNN & 57\,\% & 0.999 & 0.997 & 0.851 & 0.819 & 0.78 [0.72, 0.82]\\\midrule
-Navier--Stokes & FNO & 41\,\% & 0.921 & 0.950 & 0.805 & 0.952 & 0.07 [$-0.06$, 0.20]\\
- & U-Net & 33\,\% & 0.924 & 0.924 & 0.724 & 0.963 & $-0.04$ [$-0.20$, 0.15]\\
- & CNN & 33\,\% & 0.959 & 0.948 & 0.795 & 0.941 & 0.29 [0.13, 0.43]\\
+ 
+\begin{table}[t]\centering
+\caption{Scores on the final test set}\label{tab:auroc}
+\footnotesize\setlength{\tabcolsep}{2.8pt}
+\begin{tabular}{@{}lcccccc@{}}\toprule
+ & & \multicolumn{4}{c}{AUROC} & $\rho$ of $D$,\\\cmidrule(lr){3-6}
+Model & Bad & $D$ & Ens. & Resid. & Rough. & viscosity shifts\\\midrule
+\multicolumn{7}{@{}l}{\textit{Burgers}}\\
+FNO & 57\,\% & 0.998 & 0.996 & 0.825 & 0.843 & 0.83 [0.79, 0.87]\\
+U-Net & 55\,\% & 0.994 & 0.995 & 0.829 & 0.840 & 0.76 [0.71, 0.79]\\
+CNN & 57\,\% & 0.999 & 0.997 & 0.851 & 0.819 & 0.78 [0.72, 0.82]\\\midrule
+\multicolumn{7}{@{}l}{\textit{Navier--Stokes}}\\
+FNO & 41\,\% & 0.921 & 0.950 & 0.805 & 0.952 & 0.07 [$-0.06$, 0.20]\\
+U-Net & 33\,\% & 0.924 & 0.924 & 0.724 & 0.963 & $-0.04$ [$-0.20$, 0.15]\\
+CNN & 33\,\% & 0.959 & 0.948 & 0.795 & 0.941 & 0.29 [0.13, 0.43]\\
 \bottomrule
 \end{tabular}
+\par\vspace{3pt}\parbox{\columnwidth}{\footnotesize Main horizon, training grid, mean of three seeds. AUROC is
+taken over all conditions. Last column: rank correlation of $D$ and the error within a condition, averaged
+over the conditions that keep the training spectrum, with its 95\,\% interval.}
 \end{table}
-
-\subsection{Burgers: the indicator works}
+ 
+\subsection{Burgers: The Indicator Works}
+\begin{figure*}[t]\centering
+\figurefile{test_shift_rejection}
+\caption{Mean error that remains when the samples with the largest scores are sent to a reference
+solver (FNO, mean of three seeds).}\label{fig:rejection}
+\end{figure*}
 The defect separates bad predictions as well as the ensemble does: the intervals of the difference lie
 between $-0.003$ and $0.003$ for all three architectures. It needs one trained network instead of three.
-The errors span four orders of magnitude and $D$ follows them (Figure~\ref{fig:scatter}, left).
-
+The errors span four orders of magnitude and $D$ follows them (Fig.~\ref{fig:scatter}, left).
+ 
 Two remarks limit this result. More than half of the samples count as bad, so the AUROC mostly
 measures whether $D$ tells strong shifts from weak ones. And the ranking inside a condition is not
 uniform: $\rho$ is 0.98 to 0.99 on the training distribution but falls to 0.43--0.69 at $\nu=0.02$, and to
 0.46 and 0.50 for the FNO and the U-Net when the initial state has 24 modes.
-
+ 
 Rejecting the 20\,\% of samples with the largest $D$ gives 95 to 99\,\% of the best possible reduction of the
 mean error. This claim turned out to be easy. For the FNO, rejecting by input roughness leaves
 0.317 of the mean error at that level, against 0.309 for $D$, 0.299 for the ensemble and 0.287 at best; at
-10\,\% roughness is better than both (Figure~\ref{fig:rejection}). The advantage of $D$ appears when more is
+10\,\% roughness is better than both (Fig.~\ref{fig:rejection}). The advantage of $D$ appears when more is
 rejected: at 50\,\% the remaining error is 0.099 for $D$ and 0.172 for roughness.
-
-\begin{figure}[ht]\centering
-\figurefile{test_shift_scatter}
-\caption{Defect and true error of the direct step, first FNO seed, one point per trajectory. In the
-Navier--Stokes panel the points with the training spectrum form a cloud with only a weak trend (rank correlation 0.33).}
-\label{fig:scatter}
-\end{figure}
-
-\subsection{Navier--Stokes: a high AUROC hides a failure}
+ 
+\subsection{Navier--Stokes: A High AUROC Hides a Failure}
+\begin{figure*}[t]\centering
+\figurefile{test_shift_shared}
+\caption{Within-condition rank correlation of $D$ and the error against the shared error $\varphi$. One point
+per architecture and condition, averaged over three seeds.}\label{fig:shared}
+\end{figure*}
 Over all conditions the AUROC of $D$ is 0.92 to 0.96, which would usually be called good. Inside the
 conditions that keep the training spectrum, $\rho$ averages 0.07, $-0.04$ and 0.29 for the FNO, the U-Net and
 the CNN. The two numbers do not contradict each other. Rough initial states produce both large errors
@@ -247,53 +266,44 @@ and large defects, so $D$ recognises the condition; when only the viscosity chan
 The input shows the same thing without a network: its roughness has an AUROC of 0.952,
 0.963 and 0.941. For the FNO and the U-Net this is higher than that of $D$ (differences 0.032 [0.006, 0.058]
 and 0.039 [0.016, 0.066]); for the CNN the difference is $-0.018$ [$-0.065$, 0.025].
-
+ 
 The ensemble does not repair this. Its $\rho$, averaged over the same conditions, is between 0.17 and 0.31.
 For the first FNO seed the defect also underrates the worst predictions: its errors above 3 come with
-defects of only 0.37 to 0.68 (Figure~\ref{fig:scatter}, right). For the other two seeds such errors come with
+defects of only 0.37 to 0.68 (Fig.~\ref{fig:scatter}, right). For the other two seeds such errors come with
 larger defects, 0.59 to 3.45.
-
-\begin{figure}[ht]\centering
-\figurefile{test_shift_rejection}
-\caption{Mean error that remains when the samples with the largest scores are sent to a reference
-solver (FNO, mean of three seeds).}\label{fig:rejection}
-\end{figure}
-
-\subsection{The shared error}
-Figure~\ref{fig:shared} shows $\rho$ against the median of $\varphi$ in each condition. On the Burgers training
+ 
+\subsection{The Shared Error}
+Fig.~\ref{fig:shared} shows $\rho$ against the median of $\varphi$ in each condition. On the Burgers training
 distribution $\varphi$ is 0.04 to 0.07: the two predictions are wrong in different ways. On the Navier--Stokes
 training distribution it is 0.86 to 0.97: the two short steps repeat almost the whole error of the long one,
 and $D$ sees only the small rest. Over models and conditions the rank correlation of $\varphi$ and $\rho$ is
 $-0.94$ [$-0.96$, $-0.82$] for Burgers and $-0.75$ [$-0.87$, $-0.55$] for Navier--Stokes.
-
+ 
 The error ratio $r$ gives $-0.73$ [$-0.90$, $-0.44$] and $-0.72$ [$-0.83$, $-0.47$], so for Navier--Stokes we cannot
 say that $\varphi$ is the better explanation. Nor is $\varphi$ the whole story. For the FNO with a flatter
 spectrum ($\alpha=0.5$) and 10 or 14 modes, $\varphi$ is only 0.50 and 0.45, but $\rho$ is 0.05 and 0.02, while the
 ensemble reaches 0.57 and 0.56. The errors there exceed 2.5 in the median; the predictions have left
 any useful range.
-
-\begin{figure}[ht]\centering
-\figurefile{test_shift_shared}
-\caption{Within-condition rank correlation of $D$ and the error against the shared error $\varphi$. One point
-per architecture and condition, averaged over three seeds.}\label{fig:shared}
-\end{figure}
-
-\subsection{What did not work}
-\paragraph{A rule from validation data (H2).} We had hoped that $r$, measured on validation data, tells in
+ 
+\subsection{What Did Not Work}
+ 
+\topic{A rule from validation data (H2)} We had hoped that $r$, measured on validation data, tells in
 advance for which network $D$ is useful. Over 103 networks, including the tuning and ablation runs, the
 rank correlation of $r$ and $\rho$ is $-0.79$ [$-0.85$, $-0.67$], but this compares two equations. Within Burgers it is
 $-0.28$ [$-0.58$, 0.05] and within Navier--Stokes $-0.15$ [$-0.48$, 0.18]. The Burgers networks have nearly the same
 $r$ (0.40 to 0.51 for the middle 80\,\%), so the test had little power there.
-\paragraph{A larger network (H3).} Four wider FNOs, with 7 to 16 times as many parameters, were trained
+ 
+\topic{A larger network (H3)} Four wider FNOs, with 7 to 16 times as many parameters, were trained
 for Navier--Stokes with one seed each. The best one lowered the validation error by 11\,\% compared with seed 0 of the original FNO, but its $r$ was
 still 0.85 and its $\rho$ of 0.22 lies inside the range of the three original seeds (0.06 to 0.36).
 We count H3 as not met. Compared with the original seed 0 alone both quantities improve;
 the comparison with the range of seeds was added when the development set was analysed.
-\paragraph{Other grids.} On the development set the FNO errors hardly change when the grid is refined two- or
+ 
+\topic{Other grids} On the development set the FNO errors hardly change when the grid is refined two- or
 fourfold, whereas the errors of the U-Net and the CNN on the training distribution grow about a hundredfold for
 Burgers and twofold for Navier--Stokes, and one Navier--Stokes U-Net seed diverges in several conditions. We did
 not evaluate the indicator on other grids in the final test.
-
+ 
 \section{Discussion}
 Step doubling is attractive because it needs no second network and no labels, only two more evaluations. Our results suggest three checks before it is trusted.
 First, rank the errors within a condition as well as over all of them; a pooled AUROC above 0.9 was
@@ -301,7 +311,7 @@ compatible with no ranking at all under viscosity shifts. Second, compare with a
 the input. Third, measure the shared error, or simply $\rho$ itself, where reference solutions exist, for
 example on the validation set: on the training distribution it was near 0 for Burgers, where the indicator
 worked, and near 1 for Navier--Stokes, where it failed. A large defect still proves that at least one of the two predictions is wrong; a small one proves nothing.
-
+ 
 \section{Limitations}
 The study covers two periodic problems with smooth, band-limited initial states and small networks. The
 Navier--Stokes networks are far less accurate than a spectral solver on the same grid, and the flows
@@ -312,11 +322,19 @@ correlation over 13 or 14 conditions, partly implied by Proposition~\ref{prop:bo
 a cause. The final test set has new trajectories but the same networks and the same kinds of shift as the
 development set, so it does not show that the findings hold for other shifts or networks. The wider Navier--Stokes FNO was trained with one seed. Predictions away from the training
 grid were examined on development data only.
-
-\section{Use of AI tools}
+ 
+\section{Conclusion}
+Step doubling finds bad predictions as well as an ensemble on Burgers, with a third of the training. On
+Navier--Stokes it mostly recognises rough inputs, which the input alone shows, and it hardly ranks the errors
+when only the viscosity changes. The shared error describes where this happens: $D$ cannot see an error that
+the long step and the two short steps have in common. A high pooled AUROC is therefore not enough to trust
+the indicator on a new problem.
+ 
+\section{Use of AI Tools}
 Generative AI tools (Anthropic's Claude and Claude Code) were used to draft, review and
 revise the code, documentation and this report.
 % State precisely what was checked, how, and by whom. Do not claim unperformed checks.
-\bibliographystyle{plain}
+\bibliographystyle{IEEEtran}
 \bibliography{refs}
 \end{document}
+ 

@@ -1,5 +1,12 @@
 # Progress log (newest first)
 
+## 2027-01-01, 15:00: paper in two columns
+- `report/main.tex` now uses IEEEtran (conference, two columns) and has a short conclusion and keywords; numbers and claims
+  are unchanged. About five pages, measured elsewhere with placeholder figures of the same size; not compiled on this machine.
+- `report/figures/` holds copies of the three figures, so `report/` compiles by itself (for example on an online service).
+  `tests/test_report.py` fails if a copy differs from `results/figures/`.
+- Open: authors, the statement on AI tools, and the references in `report/references_to_verify.md`.
+
 ## 2027-01-01, 01:30: paper draft in report/, numbers checked
 - `report/main.tex` holds a full draft, `report/refs.bib` 15 entries. Every number in the draft was compared with
   `results/`, `configs/` and the code; wrong or too strong statements were corrected. Numbers that no table held are now in

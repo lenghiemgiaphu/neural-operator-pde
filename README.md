@@ -53,6 +53,15 @@ python scripts/plot_indicator.py --split test_shift
 python scripts/paper_numbers.py
 ```
 
+## Paper
+
+`report/main.tex` is a two-column draft (IEEEtran, conference style, about five pages). The `report/` folder compiles by
+itself. It holds copies of the figures, so after running `plot_indicator.py` copy them again:
+
+```bash
+cp results/figures/test_shift_*.pdf report/figures/
+```
+
 ## Method summary
 
 - Data: pseudo-spectral solver, 2/3 dealiasing, integrating-factor RK4.

@@ -89,4 +89,5 @@ Limitations: two periodic problems, small networks and three seeds; the Navierâ€
 
 ## Credits
 
-I chose the topic, the main contribution and the focus of the paper. An AI assistant wrote most of the code, the unit tests (`tests/`) and the documentation, ran the experiments, and helped draft the paper.
+I chose the topic, the main contribution and the focus of the paper. I wrote the majority of the code, with the assistant of AI to help me debug, suggest a few functions and docstrings, wrote the whole unit tests (`tests/`), and draft the paper.
+

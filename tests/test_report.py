@@ -20,3 +20,10 @@ def test_every_citation_reference_and_figure_exists():
     figures = [name for name in re.findall(r"\\figurefile\{([^}#]+)\}", TEX) if name[0] != "\\"]
     assert len(figures) == 3
     assert all((REPORT.parent / "results/figures" / f"{name}.pdf").exists() for name in figures)
+
+
+def test_figure_copies_match_the_results():
+    copies = sorted((REPORT / "figures").glob("*.pdf"))
+    assert len(copies) == 3
+    for copy in copies:
+        assert copy.read_bytes() == (REPORT.parent / "results/figures" / copy.name).read_bytes(), copy.name
